@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petit Planet – จัดคลัง</title>
+<style>
+/* สีจากหน้าคลังในเกม: พื้นทราย, ช่องม่วง/ทอง/เทา, ตัวเลขน้ำตาลเข้ม */
+:root{--sand:#e5e1cb;--paper:#f3f0e2;--ink:#45392b;--ink2:#7a6d5c;--line:#d3cdb3;
+ --plum:#9f85a5;--honey:#d3a63c;--mist:#cbcbc6;
+ --sell:#3f8a3a;--keep:#c98f0c;--no:#c2412d;--unk:#8a8378;
+ --font:"Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.55 var(--font);color:var(--ink);background:var(--sand);height:100vh;display:grid;grid-template-rows:auto 1fr}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 14px}
+button:hover{border-color:var(--ink2)}
+button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.ghost{background:none;border-color:transparent;color:var(--ink2)}
+button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+
+header{display:flex;align-items:center;gap:18px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--plum) 0 33%,var(--honey) 0 66%,var(--mist) 0)}
+#summary{flex:1;font-size:16px}
+#summary b{font-size:22px}
+#summary .sell b{color:var(--sell)}
+
+main{display:grid;grid-template-columns:1fr 430px;min-height:0}
+#stage{position:relative;overflow:auto;padding:16px 20px}
+#tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#tools small{color:var(--ink2)}
+#cv{display:block;max-width:100%;border-radius:14px;box-shadow:0 1px 0 var(--line);cursor:pointer}
+#cv.adding{cursor:crosshair}
+#empty{display:grid;place-items:center;min-height:70vh;text-align:center}
+#empty .slot{width:220px;height:220px;border-radius:50%;border:3px dashed var(--ink2);display:grid;place-items:center;margin:0 auto 20px;transition:background .15s,border-color .15s}
+body.drag #empty .slot{background:var(--plum);border-color:var(--plum);color:#fff}
+#empty .slot span{font-size:19px;font-weight:700;max-width:150px}
+#empty ol{display:inline-block;text-align:left;color:var(--ink2);margin:0;padding-left:22px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--paper);font:inherit;font-size:13px}
+
+aside{background:var(--paper);border-left:1px solid var(--line);display:grid;grid-template-rows:auto 1fr;min-height:0}
+nav{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+nav button{border:none;border-radius:10px 10px 0 0;background:none;padding:8px 14px;color:var(--ink2)}
+nav button.on{background:var(--sand);color:var(--ink);font-weight:700}
+.pane{overflow:auto;padding:14px 16px 40px}
+.pane[hidden]{display:none}
+.hint{color:var(--ink2);font-size:14px;margin:4px 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+
+/* ตัวกรองสถานะ = ตัวนับด้วย */
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button{padding:3px 11px;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
+
+.row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:var(--sand)}
+.row.sel{border-color:var(--plum);background:var(--sand)}
+.coin{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--ink);position:relative}
+.coin.white{background:var(--mist)}.coin.teal{background:#84b5bb}.coin.purple{background:var(--plum);color:#fff}.coin.gold{background:var(--honey)}
+.coin .n{color:var(--ink);position:absolute;right:-8px;bottom:-6px;box-shadow:0 0 0 1px var(--line);background:var(--paper);border-radius:8px;padding:0 4px;font-weight:700;font-size:12px;line-height:16px}
+.row .t{min-width:0}
+.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.row .t small{color:var(--ink2);font-size:13px}
+.pill{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap;color:#fff}
+.pill.green{background:var(--sell)}.pill.yellow{background:var(--keep)}.pill.red{background:var(--no)}.pill.unk{background:var(--unk)}.pill.ign{background:#b9b2a2}
+
+/* แก้/สอนช่อง */
+.teach{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:start}
+#crop{width:120px;height:120px;border-radius:14px;background:var(--sand)}
+.field{margin:0 0 12px}
+.field>span{display:block;font-size:13px;color:var(--ink2);margin-bottom:3px}
+input[type=text],input[type=number],input:not([type]),textarea,input[list]{width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+input[type=number]{width:90px}
+.seg{display:inline-flex;gap:4px}
+.seg button{min-width:40px;padding:4px 10px}
+.swatch{width:30px;height:30px;padding:0;border-radius:50%;border:3px solid transparent}
+.swatch[aria-pressed=true]{border-color:var(--ink)}
+.swatch.white{background:var(--mist)}.swatch.teal{background:#84b5bb}.swatch.purple{background:var(--plum)}.swatch.gold{background:var(--honey)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+/* ทำอาหาร */
+.dish{padding:10px 12px;border-radius:12px;background:var(--sand);margin-bottom:8px}
+.dish .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.dish .top span{color:var(--sell);white-space:nowrap}
+.dish small{color:var(--ink2)}
+.grp{border-top:1px solid var(--line);padding-top:6px;margin-top:10px}
+.grp h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0}
+.grp h3 small{font-weight:400;color:var(--ink2);font-size:13px}
+.row small.old{color:var(--no)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px}
+.recipes label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line)}
+.recipes small{color:var(--ink2)}
+ol.steps{list-style:none;margin:0 0 12px;padding:0;counter-reset:st}
+.step{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;border-radius:14px;background:var(--sand);margin-bottom:8px;counter-increment:st}
+.step .done{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--ink2);cursor:pointer}
+.step .done::before{content:counter(st);font-weight:700;font-size:18px;color:var(--ink)}
+.step .done input{width:22px;height:22px;accent-color:var(--sell)}
+.step .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.step .top b{font-size:16px}
+.step .top .n{font-weight:700;font-size:18px}.step .top .dough{margin-left:auto;color:var(--sell);font-weight:700}
+.dishpic{width:36px;height:36px;object-fit:contain}
+.mix{display:flex;align-items:flex-start;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.mix figure{margin:0;width:76px;text-align:center}.mix figcaption{font-size:12px;line-height:1.3;color:var(--ink2);margin-top:4px}
+.mix figcaption b{display:block;color:var(--ink);font-weight:600}
+.step .top .rd{font-size:12px;color:var(--ink2);background:var(--paper);border-radius:8px;padding:1px 6px}
+.step .top .cost{flex-basis:100%;text-align:right;color:var(--ink2)}
+.step .per{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.mix .plus{font-style:normal;font-weight:700;color:var(--ink2);padding-top:20px}
+.coin.pic{width:60px;height:60px;margin:0 auto}.coin.pic img{width:44px;height:44px;object-fit:contain}
+.coin.pic .st{position:absolute;left:2px;top:-2px;font-size:11px;color:#fffbe0;text-shadow:0 0 2px rgba(0,0,0,.45)}
+.step small{color:var(--ink2)}
+.donelist label{display:flex;gap:8px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.donelist small{margin-left:auto;color:var(--ink2);white-space:nowrap}
+.recipes label>span{flex:1}
+select.lv{font:inherit;font-size:12px;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:1px 4px}
+.total{font-size:15px;margin:0 0 10px}.total b{font-size:22px;color:var(--sell)}.total small{display:block;color:var(--ink2)}
+ol.plan{margin:0 0 12px;padding-left:26px}ol.plan li::marker{font-weight:700;color:var(--ink2)}
+.mats{margin-top:6px;font-size:13px}.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:1px}
+details summary{cursor:pointer;color:var(--ink2)}
+textarea{height:300px;font-size:12px;font-family:Consolas,monospace}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){header{flex-wrap:wrap}#summary{order:3;flex-basis:100%}body{height:auto}main{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header>
+ <div class="brand"><i></i>จัดคลัง Petit Planet</div>
+ <div id="summary" aria-live="polite">วางภาพคลังเพื่อเริ่ม</div>
+ <label><button class="primary" id="pickfile" type="button">เลือกภาพ</button><input type="file" id="file" accept="image/*" multiple hidden></label>
+</header>
+<main>
+ <section id="stage">
+  <div id="tools" hidden>
+   <span id="shots" class="seg"></span>
+   <button id="redetect">หาช่องใหม่</button>
+   <button id="addmode" aria-pressed="false">เพิ่มช่องเอง</button>
+   <button id="nextunk">สอนช่องที่ยังไม่รู้</button>
+   <small id="detmsg"></small>
+  </div>
+  <div id="empty">
+   <div>
+    <div class="slot"><span>วางภาพคลังที่นี่</span></div>
+    <ol><li>กด <kbd>Ctrl</kbd>+<kbd>V</kbd> หรือลากภาพหน้าคลังมาวาง (หลายภาพพร้อมกันได้)</li><li>เครื่องมือหาช่อง ดาว และจำนวนเอง</li><li>ของทุกหมวดรวมไว้ใน "คลังของฉัน" ใช้คำนวณเมนูอาหาร</li></ol>
+   </div>
+  </div>
+  <canvas id="cv" hidden></canvas>
+ </section>
+ <aside>
+  <nav><button data-t="list" class="on">ภาพนี้</button><button data-t="stock">คลังของฉัน</button><button data-t="cell">สอนช่อง</button><button data-t="cook">ทำอาหาร</button><button data-t="set">ตั้งค่า</button></nav>
+  <div class="pane" id="list"><p class="hint">ผลจะขึ้นที่นี่หลังวางภาพ แดง = ห้ามขาย, เหลือง = เก็บ, เขียว = ขายได้</p></div>
+  <div class="pane" id="stock" hidden></div>
+  <div class="pane" id="cell" hidden><p class="hint">คลิกช่องบนภาพหรือในรายการเพื่อแก้หรือสอนชื่อ</p></div>
+  <div class="pane" id="cook" hidden></div>
+  <div class="pane" id="set" hidden></div>
+ </aside>
+</main>
+<div id="toast" role="status"></div>
+<datalist id="names"></datalist>
+<script src="config.js"></script><script src="data.js"></script><script src="digits.js"></script><script src="icons.js"></script><script src="core.js"></script>
+<script>
+const $ = s => document.querySelector(s), LS = (k, d) => JSON.parse(localStorage.getItem(k) || 'null') || d;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+// ตั้งค่าที่ผู้ใช้แก้ทับ config.js (ระดับบนสุด)
+Object.assign(CONFIG, LS('ppi.cfg', {}));
+let L = Object.assign({icons: [], rarityRef: {}, digits: []}, LS('ppi.learn', {}));
+let UI = Object.assign({level: 1, unlocked: {}, ignoreOther: false, mastery: {}, done: [], goal: 'money'}, LS('ppi.ui', {}));
+let img = null, bmp = null, slots = [], cells = [], sel = -1, addMode = false, cookRes = null, filter = 'all';
+// คลังของฉัน {ชื่อ|ความหายาก|ดาว|radiant: {..., count, t = เห็นล่าสุด}} เก็บข้ามการเปิดหน้า
+// ทุกภาพที่วางในหน้านี้ (shots) อัปเดตทับ base = คลังตอนเปิดหน้า; ไอเทมที่ไม่เห็นคงค่าเดิมไว้
+let shots = [], cur = 0, STOCK = LS('ppi.stock', {}), stockCells = [];
+if (Object.values(STOCK).some(v => v.items)) STOCK = {}; // รูปแบบเก่า (แยกหมวด) เลิกใช้
+let base = JSON.parse(JSON.stringify(STOCK));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const colors = {red: css('--no'), yellow: css('--keep'), green: css('--sell'), unk: css('--unk'), ign: '#b9b2a2'};
+const RARITY = {white: 'ขาว', purple: 'ม่วง', gold: 'ทอง', teal: 'ฟ้า'};
+const rarCol = r => { const c = (CONFIG.vision.rarityRef[r] || [[200, 200, 200]])[0]; return `rgb(${c})`; };
+const nmOf = n => (PPI.byName(n) || {}).th || n;
+const IMG = n => { const it = PPI.byName(n); return it && it.f ? 'images/' + it.f.split('/').map(encodeURIComponent).join('/') : ''; };
+const pic = (n, cls) => IMG(n) ? `<img class="${cls}" src="${IMG(n)}" alt="" loading="lazy">` : '';
+// วัตถุดิบหน้าตาเหมือนช่องในเกม: วงกลมสีพื้น + รูป + ดาว
+const ico = (x, q) => `<span class="coin pic ${x.rarity}" aria-label="${esc(nmOf(x.name))} ${RARITY[x.rarity] || ''} ${x.stars || 0} ดาว">${pic(x.name, '') || '?'}<span class="st">${'✦'.repeat(x.stars || 0)}</span>${q ? `<span class="n">×${q}</span>` : ''}</span>`;
+const save = () => { localStorage.setItem('ppi.learn', JSON.stringify(L)); localStorage.setItem('ppi.ui', JSON.stringify(UI)); localStorage.setItem('ppi.stock', JSON.stringify(STOCK)); };
+let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); };
+$('#names').innerHTML = DATA.items.map(x => `<option value="${esc(x.n)}" label="${esc(x.th)}"></option>`).join('');
+
+// ---------- โหลดภาพ ----------
+// ภาพที่วางพร้อมกัน = หนึ่งชุด (ไม่ต้องแยกหมวด); ชุดถัดไปอัปเดตทับเฉพาะไอเทมที่เห็น
+async function loadFiles(files) {
+  const add = [], t = Date.now();
+  for (const f of files) { let b; try { b = await createImageBitmap(f); } catch { toast('เปิดไฟล์ ' + (f.name || '') + ' ไม่ได้ ลองบันทึกเป็น PNG'); continue; }
+    const c = new OffscreenCanvas(b.width, b.height).getContext('2d'); c.drawImage(b, 0, 0);
+    const im = c.getImageData(0, 0, b.width, b.height), sl = PPI.detectSlots(im, CONFIG);
+    add.push({t, bmp: b, img: im, slots: sl}); }
+  if (!add.length) return;
+  shots.push(...add);
+  $('#empty').hidden = true; $('#tools').hidden = false; show(shots.length - add.length);
+  toast(add.length > 1 ? 'เพิ่ม ' + add.length + ' ภาพ' : 'เพิ่มภาพแล้ว');
+}
+const loadBlob = b => loadFiles([b]);
+function show(i) { cur = i; ({bmp, img, slots} = shots[i]); sel = -1;
+  const cv = $('#cv'); cv.width = bmp.width; cv.height = bmp.height; cv.hidden = false;
+  $('#detmsg').textContent = slots.length ? 'พบ ' + slots.length + ' ช่อง' : 'ไม่พบช่อง ลองกด "เพิ่มช่องเอง" หรือปรับ vision.detect ในตั้งค่า'; run(); }
+function wipe() { if (!confirm('ล้างคลังของฉันทั้งหมดแล้วเริ่มสแกนใหม่? (สิ่งที่สอนไว้ยังอยู่)')) return;
+  base = {}; STOCK = {}; shots = []; cells = []; slots = []; img = bmp = null; sel = -1;
+  $('#cv').hidden = true; $('#tools').hidden = true; $('#empty').hidden = false; $('#summary').textContent = 'วางภาพคลังเพื่อเริ่ม'; $('#list').innerHTML = '';
+  save(); run(); toast('ล้างคลังแล้ว วางภาพทั้งหมดได้เลย'); }
+addEventListener('paste', e => { const f = [...e.clipboardData.items].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (f.length) loadFiles(f); });
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); const f = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (f.length) loadFiles(f); });
+$('#pickfile').onclick = () => $('#file').click();
+$('#file').onchange = e => { loadFiles([...e.target.files]); e.target.value = ''; };
+
+// ---------- ช่อง: หาวงกลมอัตโนมัติ + เพิ่ม/ลบเอง ----------
+function detect() { if (!img) return; shots[cur].slots = PPI.detectSlots(img, CONFIG); show(cur); }
+$('#redetect').onclick = detect;
+function setAdd(on) { addMode = on; $('#addmode').setAttribute('aria-pressed', on); $('#cv').classList.toggle('adding', on);
+  $('#detmsg').textContent = on ? 'คลิกกลางไอคอนที่หายไป (Esc เพื่อเลิก)' : 'พบ ' + slots.length + ' ช่อง'; }
+$('#addmode').onclick = () => setAdd(!addMode);
+addEventListener('keydown', e => { if (e.key === 'Escape' && addMode) setAdd(false); });
+const medR = () => { const r = slots.map(s => s.R).sort((a, b) => a - b); return r[r.length >> 1] || 40; };
+$('#cv').onclick = e => {
+  const cv = e.target, k = cv.width / cv.clientWidth, x = e.offsetX * k, y = e.offsetY * k;
+  const hit = slots.findIndex(s => Math.hypot(s.cx - x, s.cy - y) < s.R);
+  if (hit >= 0 && !addMode) return pick(hit);
+  if (!addMode || !img) return;
+  const ns = {cx: x, cy: y, R: medR()}; slots = PPI.sortSlots([...slots, ns]); run(); pick(slots.indexOf(ns)); toast('เพิ่มช่องแล้ว');
+};
+const nextUnknown = from => { for (let k = 1; k <= cells.length; k++) { const c = cells[(from + k + cells.length) % cells.length]; if (!c.empty && !c.name && !c.ignored) return c.idx; } return -1; };
+$('#nextunk').onclick = () => { const i = nextUnknown(sel); i < 0 ? toast('ทุกช่องรู้จักแล้ว') : pick(i); };
+
+// ---------- วิเคราะห์ + วาด ----------
+function run() {
+  if (shots.length) { shots[cur].slots = slots;
+    for (const s of shots) { s.cells = PPI.analyze(s.img, s.slots, L, CONFIG); PPI.applyRules(s.cells, CONFIG, UI.level); }
+    cells = shots[cur].cells;
+    STOCK = JSON.parse(JSON.stringify(base));
+    for (const t of [...new Set(shots.map(s => s.t))]) // ชุดตามลำดับเวลา: ในชุดเดียวภาพซ้อนไม่นับซ้ำ
+      for (const it of PPI.mergeShots(shots.filter(s => s.t === t).map(s => s.cells)).items) STOCK[[it.name, it.rarity, it.stars, it.radiant].join('|')] = Object.assign(it, {t});
+    save(); }
+  // ทำอาหารจากคลังของฉันทั้งหมด ไม่ใช่แค่ภาพนี้; หมวดที่ยังไม่เคยเห็นของเลย = ไม่รู้ว่ามี
+  // ขั้นที่ติ๊ก "ทำแล้ว" หักออกจากคลังที่แสดง (STOCK เก็บตัวเลขจากภาพตามจริง)
+  stockCells = Object.values(PPI.applyDone(JSON.parse(JSON.stringify(STOCK)), UI.done)).filter(it => PPI.byName(it.name)).map(it => Object.assign({empty: false, idx: -1}, it));
+  PPI.applyRules(stockCells, CONFIG, UI.level);
+  const covered = Object.values(CONFIG.groups).filter(G => stockCells.some(c => G.k.includes(kindOf(c)))).flatMap(G => G.k);
+  cookRes = PPI.planCooking(stockCells, CONFIG, {unlocked: isUnlocked, ignoreOther: UI.ignoreOther, covered, mastery: lvOf, goal: UI.goal});
+  if (shots.length) { draw(); renderShots(); renderSummary(); renderList(); if (sel >= 0) renderCell(); }
+  renderStock(); renderCook();
+}
+function renderShots() {
+  $('#shots').innerHTML = (shots.length > 1 ? shots.map((s, i) => `<button data-shot="${i}" aria-pressed="${i === cur}">ภาพ ${i + 1}</button>`).join('') : '') +
+    ` <small>${shots.length} ภาพ</small>`;
+  document.querySelectorAll('[data-shot]').forEach(b => b.onclick = () => show(+b.dataset.shot));
+}
+function label(c) {
+  if (c.status === 'green') return 'ขาย ' + c.sellable + '/' + c.count;
+  if (c.status === 'red') return 'ห้ามขาย'; if (c.status === 'ign') return 'ข้าม'; if (c.status === 'yellow') return c.cookUsed ? 'ทำอาหาร ' + c.cookUsed : 'เก็บ';
+  return '?';
+}
+function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function draw() {
+  const ctx = $('#cv').getContext('2d'), fs = Math.max(12, medR() * 0.3);
+  ctx.drawImage(bmp, 0, 0); ctx.font = `700 ${fs}px ${css('--font')}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const c of cells) {
+    const col = c.empty ? '#9a9382' : colors[c.status] || colors.unk, R = c.R * 1.06;
+    ctx.strokeStyle = col; ctx.lineWidth = c.empty ? 1.5 : Math.max(3, c.R * 0.08); ctx.setLineDash(c.empty ? [6, 5] : []);
+    rrect(ctx, c.cx - R, c.cy - R, 2 * R, 2 * R, R * 0.3); ctx.stroke(); ctx.setLineDash([]);
+    if (c.empty) continue;
+    const t = label(c), w = ctx.measureText(t).width + fs, h = fs * 1.5, y = c.cy + c.R * 0.98;
+    ctx.fillStyle = col; rrect(ctx, c.cx - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(t, c.cx, y + 1);
+    if (c.idx === sel) { ctx.strokeStyle = css('--ink'); ctx.lineWidth = 3; ctx.setLineDash([8, 6]); rrect(ctx, c.cx - R * 1.14, c.cy - R * 1.14, 2.28 * R, 2.28 * R, R * 0.4); ctx.stroke(); ctx.setLineDash([]); }
+  }
+}
+const items = () => cells.filter(c => !c.empty);
+function renderSummary() {
+  const rows = items(), sell = rows.reduce((s, c) => s + (c.status === 'green' ? c.sellable : 0), 0), unk = rows.filter(c => !c.name && !c.ignored).length;
+  $('#summary').innerHTML = `<span class="sell">ขายได้ <b>${sell}</b> ชิ้น</span> จาก ${rows.length} ช่อง${shots.length > 1 ? ' (ภาพ ' + (cur + 1) + '/' + shots.length + ')' : ''}` +
+    (unk ? ` · <button class="ghost" id="sumunk">ยังไม่รู้ชื่อ ${unk} ช่อง สอนต่อ</button>` : ' · รู้ชื่อครบทุกช่อง');
+  const b = $('#sumunk'); if (b) b.onclick = () => $('#nextunk').click();
+}
+const nm = c => { const it = c.name && PPI.byName(c.name); return it ? it.th + (c.radiant ? ' ✨ Radiant' : '') : c.ignored ? 'ไอเทมอื่น (ไม่เกี่ยวข้อง)' : 'ยังไม่รู้ชื่อ'; };
+const coin = c => `<span class="coin ${c.rarity}" aria-label="${RARITY[c.rarity] || ''} ${c.stars || '?'} ดาว">${'✦'.repeat(c.stars || 0) || '?'}<span class="n">×${c.count ?? '?'}</span></span>`;
+function renderList() {
+  const rows = items(), n = s => rows.filter(c => c.status === s).length;
+  const fb = (k, t) => `<button data-f="${k}" aria-pressed="${filter === k}">${k === 'all' ? '' : `<span class="dot" style="background:${colors[k]}"></span>`}${t} ${k === 'all' ? rows.length : n(k)}</button>`;
+  const shown = rows.filter(c => filter === 'all' || c.status === filter);
+  $('#list').innerHTML = `<div class="filters">${fb('all', 'ทั้งหมด')}${fb('green', 'ขายได้')}${fb('yellow', 'เก็บ')}${fb('red', 'ห้ามขาย')}${fb('unk', 'ต้องตรวจ')}${fb('ign', 'ไอเทมอื่น')}</div>` +
+    (shown.length ? shown.map(c => `<div class="row ${c.idx === sel ? 'sel' : ''}" data-i="${c.idx}" tabindex="0">${coin(c)}
+      <span class="t"><b>${esc(nm(c))}</b><small>${c.name || c.ignored ? esc(c.rule ? c.rule.note : '') : (RARITY[c.rarity] || '') + ' ' + '✦'.repeat(c.stars || 0) + ' ×' + (c.count ?? '?') + ' · คลิกเพื่อสอนชื่อ'}</small></span><span class="pill ${c.status}">${label(c)}</span></div>`).join('')
+      : '<p class="hint">ไม่มีช่องในกลุ่มนี้</p>');
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; renderList(); });
+  document.querySelectorAll('.row').forEach(r => { r.onclick = () => pick(+r.dataset.i); r.onkeydown = e => { if (e.key === 'Enter') pick(+r.dataset.i); }; });
+}
+
+// ---------- คลังของฉัน ----------
+const when = t => { const h = (Date.now() - t) / 36e5; return new Date(t).toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}) + (h >= 24 ? ' (เกิน 1 วัน)' : ''); };
+const kindOf = c => (PPI.byName(c.name) || {}).k || '';
+function renderStock() {
+  const by = G => stockCells.filter(c => G.k.includes(kindOf(c))).sort((a, b) => kindOf(a).localeCompare(kindOf(b)) || nm(a).localeCompare(nm(b), 'th'));
+  const unk = shots.flatMap(s => s.cells || []).filter(c => !c.empty && !c.ignored && (!c.name || c.count == null)).length;
+  $('#stock').innerHTML = `<p class="hint">วางภาพทุกหน้าคลังรวมกันได้ ไม่ต้องแยกหมวด ภาพที่ซ้อนกันไม่นับซ้ำ ภาพใหม่อัปเดตเฉพาะไอเทมที่เห็น ของที่ไม่อยู่ในภาพคงจำนวนเดิมพร้อมเวลาที่เห็นล่าสุด</p>
+   <div class="actions"><button id="wipe">ล้างคลัง เริ่มสแกนใหม่ทั้งหมด</button></div>` +
+   (unk ? `<p class="hint">ภาพที่วางรอบนี้ยังไม่รู้ชื่อหรือจำนวน ${unk} ช่อง (ไม่นับรวม) สอนในแท็บภาพนี้ หรือกด "ไอเทมอื่น" ถ้าไม่เกี่ยวข้อง</p>` : '') +
+   Object.values(CONFIG.groups).map(G => { const rows = by(G);
+    return `<div class="grp"><h3>${G.th}<small>${rows.length ? rows.length + ' รายการ' : 'ยังไม่มี'}</small></h3>` +
+     rows.map(c => `<div class="row" style="cursor:default">${coin(c)}<span class="t"><b>${esc(nm(c))}</b><small class="${Date.now() - c.t >= 864e5 ? 'old' : ''}">เห็นล่าสุด ${when(c.t)} · ${esc(c.rule ? c.rule.note : '')}</small></span><span class="pill ${c.status}">${label(c)}</span></div>`).join('') + '</div>'; }).join('');
+  $('#wipe').onclick = wipe;
+}
+
+// ---------- แก้/สอนช่อง ----------
+function pick(i) { sel = i; renderCell(); tab('cell'); draw(); renderList(); }
+function renderCell() {
+  const c = cells[sel], d = $('#cell'); if (!c) return;
+  const it = c.name && PPI.byName(c.name);
+  d.innerHTML = `<div class="teach"><canvas id="crop" width="240" height="240"></canvas><div>
+    <h3 style="margin-top:0">ช่องที่ ${sel + 1}${it ? ' · ' + esc(it.th) : ''}</h3>
+    <p class="hint">${esc(c.rule ? c.rule.note : 'ช่องว่าง')}</p></div></div>
+   <label class="field"><span>ชื่อไอเทม (พิมพ์ไทยหรืออังกฤษ แล้วเลือกจากรายการ)</span><input id="e_name" list="names" value="${esc(c.name || '')}" placeholder="เช่น ปลากะตัก หรือ Anchovy" autocomplete="off"></label>
+   <div class="field"><span>ความหายาก</span><div class="seg">${[...CONFIG.rarityOrder, 'teal'].map(r => `<button class="swatch ${r}" data-r="${r}" aria-pressed="${c.rarity === r}" title="${RARITY[r]}" aria-label="${RARITY[r]}"></button>`).join('')}</div></div>
+   <div class="field"><span>ดาว</span><div class="seg">${[1, 2, 3].map(s => `<button data-s="${s}" aria-pressed="${c.stars === s}">${'✦'.repeat(s)}</button>`).join('')}</div></div>
+   <label class="field"><span>จำนวน (ไม่มีเลขในช่อง = 1)</span><input type="number" id="e_cnt" min="1" value="${c.count ?? ''}"></label>
+   <label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="e_rad" ${c.radiant ? 'checked' : ''}> Radiant (ตัวสัตว์สีทอง ห้ามขาย)</label>
+   <div class="actions"><button class="primary" id="e_save">บันทึกแล้วไปช่องถัดไปที่ยังไม่รู้</button><button id="e_ign" title="เช่น เศษไม้ วัสดุ เครื่องมือ: จำไอคอนนี้แล้วข้ามทุกครั้ง">ไอเทมอื่น (ข้ามทุกครั้ง)</button><button id="e_del">ลบช่องนี้</button></div>`;
+  // ภาพตัวอย่างของช่อง
+  const R = c.R * 1.2; $('#crop').getContext('2d').drawImage(bmp, c.cx - R, c.cy - R, 2 * R, 2 * R, 0, 0, 240, 240);
+  let rar = c.rarity, st = c.stars;
+  d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rar = b.dataset.r; d.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  d.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = +b.dataset.s; d.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  const doSave = () => {
+    const name = $('#e_name').value.trim(), rad = $('#e_rad').checked, cnt = +$('#e_cnt').value || null;
+    const it2 = name && (PPI.byName(name) || DATA.items.find(x => x.th === name));
+    if (name && !it2) { $('#e_name').focus(); return toast('ไม่พบชื่อนี้ใน PetitPlanetDB เลือกจากรายการที่ขึ้นมา'); }
+    const o = slots[sel].ov = {rarity: rar, stars: st, count: cnt};
+    if (!c.empty && rar) (L.rarityRef[rar] ||= []).push(c.ring); // ช่องว่าง = สีพื้นหน้า ไม่ใช่สีความหายาก
+    if (it2) { o.name = it2.n; o.radiant = rad; o.ignored = false;
+      if (c.sig) { L.icons = L.icons.filter(t => PPI.sigDist(t.sig, c.sig) > 8); L.icons.push({sig: c.sig, name: it2.n, radiant: rad}); } }
+    if (cnt && c.glyphs && c.glyphs.length === String(cnt).length) String(cnt).split('').forEach((dg, i) => L.digits.push({d: dg, bits: c.glyphs[i]}));
+    save(); run(); toast(it2 ? 'จำ ' + it2.th + ' แล้ว' : 'บันทึกแล้ว');
+    const nx = nextUnknown(sel); if (nx >= 0) { pick(nx); $('#e_name').focus(); }
+  };
+  $('#e_save').onclick = doSave;
+  $('#e_ign').onclick = () => { if (!c.sig || c.empty) return toast('ช่องว่าง ข้ามไม่ได้');
+    L.icons = L.icons.filter(t => PPI.sigDist(t.sig, c.sig) > 8); L.icons.push({sig: c.sig, name: PPI.IGNORE}); delete slots[sel].ov;
+    save(); run(); toast('จำแล้ว ไอคอนนี้จะถูกข้ามทุกครั้ง'); const nx = nextUnknown(sel); if (nx >= 0) pick(nx); };
+  // ห้ามคืน false จาก on-handler: เบราว์เซอร์จะยกเลิกการกดปุ่ม (พิมพ์ไม่ได้)
+  $('#e_name').onkeydown = e => { if (e.key === 'Enter') doSave(); };
+  $('#e_del').onclick = () => { slots.splice(sel, 1); sel = -1; $('#cell').innerHTML = '<p class="hint">ลบช่องแล้ว</p>'; tab('list'); run(); toast('ลบช่องแล้ว'); };
+}
+
+// ---------- ทำอาหาร ----------
+const lvOf = rc => UI.mastery[rc.d] || CONFIG.defaultMastery;
+// ชำนาญ 1-3 ต่อสูตร (เกมขึ้นให้เองเมื่อทำสูตรนั้นบ่อย)
+const lvSel = rc => `<select class="lv" data-m="${esc(rc.d)}" aria-label="ความชำนาญ ${esc(rc.th || rc.d)}">${[1, 2, 3].map(l => `<option value="${l}" ${lvOf(rc) === l ? 'selected' : ''}>ชำนาญ ${l} ×${CONFIG.mastery[l].toFixed(2)}</option>`).join('')}</select>`;
+const isUnlocked = rc => rc.d in UI.unlocked ? UI.unlocked[rc.d] : (rc.lv != null && rc.lv <= UI.level);
+const hasCreature = rc => rc.ing.some(([n]) => PPI.parseIng(n, CONFIG).spec);
+let recipeQ = '';
+function renderCook() {
+  const r = cookRes || {plan: [], steps: [], skipped: []}, q = recipeQ.toLowerCase(), acc = [];
+  r.steps.reduce((a, s, i) => acc[i] = a + (s.energy || 0), 0); // พลังสะสมถึงขั้นนี้
+  const rs = DATA.recipes.filter(hasCreature).filter(rc => !q || (rc.d + ' ' + (rc.th || '')).toLowerCase().includes(q));
+  $('#cook').innerHTML = `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:end">
+     <label class="field"><span>เลเวลทำอาหาร</span><input type="number" id="c_lv" min="1" value="${UI.level}"></label>
+     <label class="field" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_ign" ${UI.ignoreOther ? 'checked' : ''}> สมมติว่ามีวัตถุดิบที่ไม่อยู่ในคลัง (นม ไข่ เนื้อ ฯลฯ)</label></div>
+   <p class="hint">คิดจากคลังของฉันทุกหมวด: ${Object.values(CONFIG.groups).map(G => { const t = Math.max(0, ...stockCells.filter(c => G.k.includes(kindOf(c))).map(c => c.t)); return G.th + ' ' + (t ? 'เห็นล่าสุด ' + when(t) : '<b style="color:var(--no)">ยังไม่มี</b>'); }).join(' · ')}</p>
+   <details><summary>ของที่มีทั้งหมด ${stockCells.length} รายการ</summary><div class="chips">${stockCells.map(c => `<span>${esc(nm(c))} <small>${RARITY[c.rarity] || ''}${'✦'.repeat(c.stars || 0)}</small> ×${c.count}</span>`).join('')}</div></details>
+   <h3>ทำตามลำดับนี้</h3>
+   <div class="filters" role="group" aria-label="เป้าหมาย"><button data-goal="money" aria-pressed="${!(UI.goal === 'energy')}">เน้นเงิน</button><button data-goal="energy" aria-pressed="${UI.goal === 'energy'}">เน้นพลัง</button></div>
+   ${UI.goal === 'energy' ? '<p class="hint">เน้นพลัง: ทำเมนูที่ได้พลังมากที่สุดต่อโดที่เสียไป (โดที่เสีย = ราคาขายสดของวัตถุดิบ ของที่ห้ามขายสด = 0 โด) · ทำจากบนลงล่าง พอพลังพอแล้วหยุดได้ · พลัง = ค่า Strength ในฐานข้อมูล</p>' : ''}
+   <p class="hint">หนึ่งขั้น = ปรุงหนึ่งรอบ (เกมทำได้ทีละ ${CONFIG.batch} จาน) วัตถุดิบเรียงม่วง/ทองก่อน ขาวท้ายสุด · ปรุงรอบนั้นเสร็จแล้วติ๊ก "ทำแล้ว" ของจะถูกหักออกจากคลัง · เหลือทุกไอเทมไว้ ${CONFIG.keepMin} ชิ้นทำเควส</p>` +
+   (!stockCells.length ? '<p class="hint">วางภาพคลังก่อน แล้วเมนูแนะนำจะขึ้นที่นี่</p>'
+    : r.steps.length ? (UI.goal === 'energy' ? `<div class="total">ได้พลังรวม <b>${r.steps.reduce((a, e) => a + e.energy, 0).toLocaleString()}</b> จาก ${r.steps.reduce((a, e) => a + e.n, 0)} จาน
+         <small>เสียโดจากการไม่ขายวัตถุดิบสด ${r.steps.reduce((a, e) => a + e.cost, 0).toLocaleString()} โด</small></div>` : `<div class="total">เหลือทำอีก <b>${r.steps.reduce((a, e) => a + e.dough, 0).toLocaleString()}</b> โด จาก ${r.steps.reduce((a, e) => a + e.n, 0)} จาน
+         <small>ได้มากกว่าขายวัตถุดิบสด +${r.steps.reduce((a, e) => a + e.profit, 0).toLocaleString()} · ราคาจาน = ราคาขายสดวัตถุดิบรวม × ความชำนาญ</small></div>`) + `
+       <ol class="steps">${r.steps.map((s, i) => `<li class="step"><label class="done"><input type="checkbox" data-step="${i}"><span>ทำแล้ว</span></label>
+         <div class="body"><div class="top">${pic(s.rc.d, 'dishpic')}<b>${esc(s.rc.th || s.rc.d)}</b><span class="n">×${s.n} จาน</span>${s.rounds > 1 ? `<span class="rd">รอบ ${s.round}/${s.rounds}</span>` : ''}${UI.goal === 'energy' ? `<span class="dough">+${s.energy} พลัง</span><small class="cost">เสีย ${s.cost} โด · สะสม ${acc[i]} พลัง</small>` : `<span class="dough">${s.dough.toLocaleString()} โด</span>`}</div>
+         <p class="per">ใส่จานละ ${s.per} ชิ้น ใช้ของในรอบนี้ให้หมดพอดี</p>
+         <div class="mix">${s.items.map(x => `<figure>${ico(x, x.qty)}<figcaption>${esc(nmOf(x.name))}<b>${RARITY[x.rarity] || ''} ${'✦'.repeat(x.stars || 0)}</b></figcaption></figure>`).join('')}</div>
+         <small>${lvSel(s.rc)}</small></div></li>`).join('')}</ol>
+       <details><summary>ของที่เหลือหลังทำอาหารและขาย</summary><div class="chips">${stockCells.filter(c => c.rule && c.count != null).map(c => [c, c.count - (c.cookUsed || 0) - (c.sellable || 0)]).filter(([, n]) => n > 0)
+         .map(([c, n]) => `<span>${esc(nm(c))} <small>${RARITY[c.rarity] || ''}${'✦'.repeat(c.stars || 0)}</small> ×${n}</span>`).join('')}</div></details>`
+    : '<p class="hint">ยังไม่มีเมนูที่ทำได้ ลองติ๊กสูตรที่ปลดล็อกแล้ว วางภาพหมวดที่ยังไม่มี หรือติ๊ก "สมมติว่ามีวัตถุดิบ..."</p>') +
+   (UI.done.length ? `<h3>ทำแล้ว ${UI.done.length} ขั้น</h3><div class="donelist">${UI.done.map((d, i) => `<label><input type="checkbox" checked data-undo="${i}"><span>${esc(d.label)}</span><small>${when(d.t)}</small></label>`).join('')}</div>
+       <p class="hint">เอาติ๊กออก = คืนวัตถุดิบเข้าคลัง · วางภาพคลังใหม่แล้ว ตัวเลขจากภาพใหม่จะใช้แทน</p><button id="c_reset">เริ่มใหม่ (คืนวัตถุดิบทุกขั้น)</button>` : '') +
+   (r.skipped.length ? `<details><summary>สูตรที่ข้าม ${r.skipped.length} สูตร (ข้อมูลไม่ครบหรือไม่ทราบราคา)</summary><small>${r.skipped.map(([rc, why]) => esc(rc.d) + ' – ' + esc(why)).join('<br>')}</small></details>` : '') +
+   `<h3>สูตรที่ปลดล็อกแล้ว</h3><p class="hint">ติ๊กให้อัตโนมัติตามเลเวล สูตร Secret ต้องติ๊กเอง</p>
+   <input id="c_q" placeholder="ค้นหาสูตร" value="${esc(recipeQ)}">
+   <div class="recipes">${rs.map(rc => `<label><input type="checkbox" data-d="${esc(rc.d)}" ${isUnlocked(rc) ? 'checked' : ''}><span>${esc(rc.th || rc.d)}<br><small>${esc(rc.d)} · ${esc(rc.unlock || 'ไม่ระบุ')}</small></span>${lvSel(rc)}</label>`).join('')}</div>`;
+  $('#c_lv').onchange = e => { UI.level = +e.target.value || 1; save(); run(); renderCook(); };
+  document.querySelectorAll('#cook [data-goal]').forEach(b => b.onclick = () => { UI.goal = b.dataset.goal; save(); run(); });
+  $('#c_ign').onchange = e => { UI.ignoreOther = e.target.checked; save(); run(); renderCook(); };
+  $('#c_q').oninput = e => { recipeQ = e.target.value; renderCook(); const i = $('#c_q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  document.querySelectorAll('#cook [data-step]').forEach(b => b.onchange = () => { const s = cookRes.steps[+b.dataset.step], use = {};
+    for (const x of s.items) use[x.key] = x.qty;
+    UI.done.push({t: Date.now(), use, label: (s.rc.th || s.rc.d) + (s.rounds > 1 ? ' รอบ ' + s.round + '/' + s.rounds : '') + ' ×' + s.n + ': ' + s.items.map(x => nmOf(x.name) + ' ' + (RARITY[x.rarity] || '') + '✦'.repeat(x.stars || 0) + ' ×' + x.qty).join(', ')});
+    save(); run(); toast('หักวัตถุดิบออกจากคลังแล้ว'); });
+  document.querySelectorAll('#cook [data-undo]').forEach(b => b.onchange = () => { UI.done.splice(+b.dataset.undo, 1); save(); run(); toast('คืนวัตถุดิบแล้ว'); });
+  if ($('#c_reset')) $('#c_reset').onclick = () => { if (!confirm('คืนวัตถุดิบของทุกขั้นที่ติ๊กว่าทำแล้ว?')) return; UI.done = []; save(); run(); };
+  document.querySelectorAll('#cook [data-m]').forEach(s => s.onchange = () => { UI.mastery[s.dataset.m] = +s.value; save(); run(); renderCook(); });
+  document.querySelectorAll('#cook [data-d]').forEach(i => i.onchange = () => { UI.unlocked[i.dataset.d] = i.checked; save(); run(); renderCook(); });
+}
+
+// ---------- ตั้งค่า / สำรอง ----------
+function renderSet() {
+  $('#set').innerHTML = `<h3 style="margin-top:0">สำรองสิ่งที่สอนไว้</h3>
+   <p class="hint">จำไอคอนไว้ ${L.icons.length} ตัว เก็บไฟล์สำรองไว้เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
+   <div class="actions"><button id="x_exp">ส่งออกเป็นไฟล์</button><button id="x_impb">นำเข้าไฟล์</button><input type="file" id="x_imp" accept=".json" hidden></div>
+   <h3>กฎและการอ่านภาพ</h3>
+   <p class="hint">เช่น reserve = จำนวนที่เก็บสำรอง, noSellPurple = ชนิดพื้นม่วงที่ห้ามขาย, keep1Star = ชนิดที่ 1★ เก็บไม่ขาย</p>
+   <details><summary>แก้ค่าแบบละเอียด (JSON)</summary><textarea id="s_cfg" spellcheck="false">${esc(JSON.stringify(CONFIG, null, 1))}</textarea>
+   <div class="actions"><button class="primary" id="s_save">บันทึกค่า</button><button id="s_reset">คืนค่าเริ่มต้น</button></div></details>`;
+  $('#s_save').onclick = () => { try { localStorage.setItem('ppi.cfg', JSON.stringify(JSON.parse($('#s_cfg').value))); location.reload(); } catch (e) { toast('JSON ไม่ถูกต้อง: ' + e.message); } };
+  $('#s_reset').onclick = () => { localStorage.removeItem('ppi.cfg'); location.reload(); };
+  $('#x_exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({learn: L, unlocked: UI.unlocked, stock: STOCK})], {type: 'application/json'})); a.download = 'ppi-icons.json'; a.click(); };
+  $('#x_impb').onclick = () => $('#x_imp').click();
+  $('#x_imp').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); L = Object.assign(L, j.learn); UI.unlocked = j.unlocked || UI.unlocked; STOCK = j.stock || STOCK; save(); renderSet(); run(); toast('นำเข้าแล้ว'); } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้'); } };
+}
+function tab(t) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); ['list', 'stock', 'cell', 'cook', 'set'].forEach(x => $('#' + x).hidden = x !== t); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
+renderSet(); run();
+</script></body></html>
