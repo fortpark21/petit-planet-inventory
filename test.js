@@ -165,7 +165,8 @@ assert.strictEqual(skip(C.groups.creature.k), 1, 'หมวดพืชยัง
 { // โหมดเน้นพลัง: เลือกวัตถุดิบต้นทุนต่ำสุดต่อพลังที่ได้ (ต้นทุน = ราคาขายสดที่เสียไป; ของห้ามขาย = 0)
   const soup = DATA.recipes.find(r => r.d === 'Catch of the Day Soup');
   assert.strictEqual(soup.e, 40, 'พลังจาก DB: Strength +40');
-  assert(DATA.recipes.find(r => r.d === 'Berry Rice Delight').e == null, 'ไม่มีข้อมูล = null ไม่เดา');
+  assert.strictEqual(DATA.recipes.find(r => r.d === 'Berry Rice Delight').e, 35, 'เติมจากคอลัมน์ strength (u7buy)');
+  assert(DATA.recipes.find(r => r.d === 'Mysterious Tea').e == null, 'ไม่มีข้อมูล = null ไม่เดา');
   const st = [it('Bluelined Angelfish', 6), it('Goldfish', 9, 2)]; PPI.applyRules(st, C, 3);
   const opt = {unlocked: rc => ['Catch of the Day Soup', 'Campfire-Grilled Fish'].includes(rc.d), ignoreOther: false, covered: all};
   const pe = PPI.planCooking(st, C, Object.assign({goal: 'energy'}, opt));

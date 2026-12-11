@@ -126,6 +126,7 @@ textarea{height:300px;font-size:12px;font-family:Consolas,monospace}
 <header>
  <div class="brand"><i></i>จัดคลัง Petit Planet</div>
  <div id="summary" aria-live="polite">วางภาพคลังเพื่อเริ่ม</div>
+ <button id="lang" type="button" aria-label="Language / ภาษา">English</button>
  <label><button class="primary" id="pickfile" type="button">เลือกภาพ</button><input type="file" id="file" accept="image/*" multiple hidden></label>
 </header>
 <main>
@@ -156,7 +157,7 @@ textarea{height:300px;font-size:12px;font-family:Consolas,monospace}
 </main>
 <div id="toast" role="status"></div>
 <datalist id="names"></datalist>
-<script src="config.js"></script><script src="data.js"></script><script src="digits.js"></script><script src="icons.js"></script><script src="core.js"></script>
+<script src="config.js"></script><script src="data.js"></script><script src="digits.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="i18n.js"></script>
 <script>
 const $ = s => document.querySelector(s), LS = (k, d) => JSON.parse(localStorage.getItem(k) || 'null') || d;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
@@ -266,7 +267,7 @@ function draw() {
     ctx.strokeStyle = col; ctx.lineWidth = c.empty ? 1.5 : Math.max(3, c.R * 0.08); ctx.setLineDash(c.empty ? [6, 5] : []);
     rrect(ctx, c.cx - R, c.cy - R, 2 * R, 2 * R, R * 0.3); ctx.stroke(); ctx.setLineDash([]);
     if (c.empty) continue;
-    const t = label(c), w = ctx.measureText(t).width + fs, h = fs * 1.5, y = c.cy + c.R * 0.98;
+    const t = window.T ? T(label(c)) : label(c), w = ctx.measureText(t).width + fs, h = fs * 1.5, y = c.cy + c.R * 0.98;
     ctx.fillStyle = col; rrect(ctx, c.cx - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.fillText(t, c.cx, y + 1);
     if (c.idx === sel) { ctx.strokeStyle = css('--ink'); ctx.lineWidth = 3; ctx.setLineDash([8, 6]); rrect(ctx, c.cx - R * 1.14, c.cy - R * 1.14, 2.28 * R, 2.28 * R, R * 0.4); ctx.stroke(); ctx.setLineDash([]); }
