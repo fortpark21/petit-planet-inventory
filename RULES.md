@@ -1,0 +1,49 @@
+# กฎกลาง / Central rules
+
+ไฟล์นี้คือกฎทั้งหมดที่โปรแกรมใช้ เขียนให้คนอ่าน ส่วนตัวเลขที่โปรแกรมใช้จริงอยู่ใน `config.js` และลำดับการเช็กอยู่ในฟังก์ชัน `rule()` ใน `core.js`
+ถ้าแก้กฎ ให้แก้ทั้งไฟล์นี้ `config.js` และเทสต์ใน `test.js` ไปพร้อมกัน
+
+This file lists every rule the tool uses, in plain words. The numbers live in `config.js`; the check order is `rule()` in `core.js`.
+Change all three (this file, `config.js`, `test.js`) together.
+
+## 1. ขาย / เก็บ / ทำอาหาร (เช็กจากบนลงล่าง ข้อแรกที่ตรงชนะ) — Sell / keep / cook (first match wins)
+
+| # | เงื่อนไข / Condition | ผล / Result |
+|---|---|---|
+| 1 | Radiant (ติ๊กเองรายชนิด) | ห้ามขาย ห้ามทำอาหาร ห้ามหมัก / never sell, cook or compost |
+| 2 | อาหาร (dish) | เก็บไว้ (ยังไม่มีกฎขาย) / keep (no selling rule yet) |
+| 3 | พืชผล ผลไม้ เห็ด ดอกไม้ | เก็บไว้ทำอาหาร / keep for cooking |
+| 4 | ของมีพิษ `noCook` (ตอนนี้: ปูใบ้หลังเต่าแดง Red Egg Crab) | ทำอาหารไม่ได้ ขายได้ เก็บ 2 / can't be cooked; sell all but 2 |
+| 5 | แมลง 1★ ทุกสีพื้น | เก็บไว้ทำปุ๋ย ไม่ขาย ไม่ทำอาหาร / keep for compost |
+| 6 | พื้นทอง 3★ | เอาไปทำอาหาร ห้ามขายสด / cook, never sell raw |
+| 7 | พื้นทอง 1–2★ | เก็บ 2 ที่เหลือขาย / sell all but 2 |
+| 8 | อ่านดาวไม่ได้ | ไม่รู้ ให้คนดู / unknown, check by hand |
+| 9 | แมลงพื้นม่วง | เก็บ 2 ที่เหลือขาย / sell all but 2 |
+| 10 | ปลา/สัตว์ทะเล พื้นม่วง ทุกดาว | ห้ามขาย ใช้ทำอาหารได้ / never sell, may cook |
+| 11 | ปลาพื้นขาว 1★ | ห้ามขาย เก็บไว้ทำอาหาร / never sell, cook |
+| 12 | สัตว์ทะเลพื้นขาว 1–2★ (ปู กุ้ง หอย เม่น) | ห้ามขายสด ทำอาหารแล้วขายเป็นอาหาร / never sell raw, cook |
+| 13 | ทุกอย่าง 3★ (ที่เหลือ) | ทำอาหาร ได้มากกว่าขายสด / cook |
+| 14 | แมลงพื้นขาว 2★ | ขายหรือหมัก; ผีเสื้อ ด้วง หิ่งห้อย เก็บ 2 / sell or compost; keep 2 butterflies, beetles, fireflies |
+| 15 | ปลาพื้นขาว 2★ | ทำอาหารถ้าคุ้มกว่า ไม่งั้นขาย / cook if worth more, else sell |
+| 16 | อื่น ๆ | เก็บไว้ก่อน / keep for now |
+
+**เก็บขั้นต่ำ / Always keep:** ทุกไอเทมเหลืออย่างน้อย **2 ชิ้นต่อ ชื่อ + สีพื้น + ดาว** (ทั้งตอนขายและทำอาหาร) ไว้ทำเควส
+Every item keeps at least **2 per name + background + stars** (selling and cooking), for quests.
+
+## 2. ราคา / Prices
+- ราคาขายสด = ราคาฐาน × ดาว (1★ ×1, 2★ ×1.1, 3★ ×1.3) — raw price = base × star factor
+- ราคาจาน = ผลรวมราคาขายสดของวัตถุดิบ × ความชำนาญ (1 ×1, 2 ×1.10, 3 ×1.15) — dish price = sum of ingredient raw prices × mastery
+  (ฟิตจากยอดขายจริง 8 ครั้ง; ชำนาญ 1 ยังไม่ได้ทดสอบ) — fitted to 8 real sales; mastery 1 untested
+- ไม่รู้ราคา = ไม่เดา (ไม่นับ) — unknown price is never guessed
+
+## 3. วัตถุดิบในสูตร / Recipe ingredients
+- "ปลา" ไม่รับปลากระเบน (Ray / Stingray / Whipray) — rays don't count as Fish (tested in game)
+- "Seafood" = สัตว์ชายฝั่งเท่านั้น ไม่รวมปลา — Seafood means shore creatures only
+- "(Rare or better)" = พื้นม่วงขึ้นไป, "(Stellar or better)" = พื้นทอง
+
+## 4. แผนทำอาหาร / Cooking plan
+- **เน้นเงิน / Money:** เลือกจานที่ได้เงินมากกว่าขายวัตถุดิบสดมากที่สุดทีละจาน — pick the dish with the biggest gain over selling raw
+- **เน้นพลัง / Energy:** เลือกจานที่ได้พลัง (Strength) มากที่สุดต่อโดที่เสียไป ของห้ามขาย = ต้นทุน 0 — most Strength per Dough given up; no-sell items cost 0
+- ต้นทุนวัตถุดิบ = ราคาขายสดที่เสียไป — ingredient cost = raw price you give up
+- หนึ่งขั้น = ปรุงหนึ่งรอบ ไม่เกิน 5 จาน วัตถุดิบเรียงม่วง/ทองก่อน ขาวท้ายสุด — one step = one cooking round, max 5 dishes
+- ติ๊ก "ทำแล้ว" = หักวัตถุดิบรอบนั้นออกจากคลัง (ภาพคลังที่ใหม่กว่าการติ๊กใช้ตัวเลขจากภาพแทน) — "done" subtracts that round's ingredients

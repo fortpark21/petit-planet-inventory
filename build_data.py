@@ -36,7 +36,7 @@ for x in rd('recipes'):
     m = re.search(r'Chef Lv\.?\s*(\d+)', x['unlock'])
     R.append(dict(d=x['dish'], th=x['name_th'], ing=ing, p=num(x['sell_price_dough']),
                   lv=int(m.group(1)) if m else None, unlock=x['unlock'], conflict=x['conflict'],
-                  e=int(e.group(1)) if (e := re.search(r'Strength \+(\d+)', x['buff_or_effect'] or '')) else None))  # พลัง (Strength) ไม่มีข้อมูล = None
+                  e=int(e.group(1)) if (e := re.search(r'Strength \+(\d+)', x['buff_or_effect'] or '')) else num(x.get('strength'))))  # พลัง: buff_or_effect ก่อน ไม่มีตัวเลขค่อยใช้คอลัมน์ strength (เพิ่ม 2026-12-12) ไม่มีเลย = None
     f = has(f"dish/{slug(x['dish'])}.png") or next((v for t, v in dish_img.items() if t and x['name_th'].endswith(t)), None)
     I.append(dict(n=x['dish'], th=x['name_th'] or x['dish'], k='dish', sub=x['gameta_category'], p=num(x['sell_price_dough']), f=f))
 names = [i['n'] for i in I]

@@ -1,6 +1,6 @@
 # Petit Planet – Inventory Helper / ตัวช่วยจัดคลัง
 
-**Open:** https://fortpark21.github.io/petit-planet-inventory/
+**Open:** https://fortpark21.github.io/petit-planet-inventory/ · English: https://fortpark21.github.io/petit-planet-inventory/?lang=en (or the English button)
 
 > **Fan-made tool. Not affiliated with or endorsed by HoYoverse.** Game names, icons and data belong to HoYoverse.
 > **เครื่องมือแฟนเมด ไม่เกี่ยวข้องกับ HoYoverse** ชื่อ รูปไอคอน และข้อมูลเกมเป็นของ HoYoverse
@@ -24,6 +24,7 @@ then suggests what to sell, keep or cook, and builds a cooking plan (money-focus
 - Selling and cooking rules are the author's own play style (edit them in the Settings tab / `config.js`)
 
 ## Files / ไฟล์
+- `RULES.md` every sell/keep/cook rule in plain words (กฎกลาง) · `SPEC.md` one-page spec · `i18n.js` English page
 - `index.html` the app · `core.js` logic · `config.js` rules · `data.js` item data · `icons.js` icon signatures · `digits.js` number templates
 - Developer scripts (`build_*.js`, `build_data.py`, `fetch_images.js`, `measure_icons.js`) expect a local `../PetitPlanetDB` database
 - `node test.js` needs the author's sample screenshots, which are not published
