@@ -73,7 +73,7 @@
   const tr = s => {
     if (!/[฀-๿]/.test(s)) return s;
     if (!RX) build();
-    return s.replace(RX, m => M[m]).replace(/\b(25\d\d)\b/g, y => String(+y - 543)); // พ.ศ. -> ค.ศ.
+    return s.replace(RX, m => M[m]).replace(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (25\d\d)\b/g, (_, mo, y) => mo + " " + (+y - 543)); // พ.ศ. -> ค.ศ. only right after a month
   };
   window.T = tr; // for tests and canvas labels
   const SKIP = {SCRIPT: 1, STYLE: 1, TEXTAREA: 1};
