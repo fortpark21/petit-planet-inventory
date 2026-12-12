@@ -168,7 +168,7 @@ let UI = Object.assign({level: 1, unlocked: {}, ignoreOther: false, mastery: {},
 let img = null, bmp = null, slots = [], cells = [], sel = -1, addMode = false, cookRes = null, filter = 'all';
 // คลังของฉัน {ชื่อ|ความหายาก|ดาว|radiant: {..., count, t = เห็นล่าสุด}} เก็บข้ามการเปิดหน้า
 // ทุกภาพที่วางในหน้านี้ (shots) อัปเดตทับ base = คลังตอนเปิดหน้า; ไอเทมที่ไม่เห็นคงค่าเดิมไว้
-let shots = [], cur = 0, STOCK = LS('ppi.stock', {}), stockCells = [];
+let shots = [], cur = 0, STOCK = PPI.unsureGold(LS('ppi.stock', {})), stockCells = [];
 if (Object.values(STOCK).some(v => v.items)) STOCK = {}; // รูปแบบเก่า (แยกหมวด) เลิกใช้
 let base = JSON.parse(JSON.stringify(STOCK));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -237,7 +237,7 @@ function run() {
     cells = shots[cur].cells;
     STOCK = JSON.parse(JSON.stringify(base));
     for (const t of [...new Set(shots.map(s => s.t))]) // ชุดตามลำดับเวลา: ในชุดเดียวภาพซ้อนไม่นับซ้ำ
-      for (const it of PPI.mergeShots(shots.filter(s => s.t === t).map(s => s.cells)).items) STOCK[[it.name, it.rarity, it.stars, it.radiant].join('|')] = Object.assign(it, {t});
+      PPI.updateStock(STOCK, PPI.mergeShots(shots.filter(s => s.t === t).map(s => s.cells)).items, t);
     save(); }
   // ทำอาหารจากคลังของฉันทั้งหมด ไม่ใช่แค่ภาพนี้; หมวดที่ยังไม่เคยเห็นของเลย = ไม่รู้ว่ามี
   // ขั้นที่ติ๊ก "ทำแล้ว" หักออกจากคลังที่แสดง (STOCK เก็บตัวเลขจากภาพตามจริง)
@@ -325,14 +325,15 @@ function renderCell() {
    <div class="actions"><button class="primary" id="e_save">บันทึกแล้วไปช่องถัดไปที่ยังไม่รู้</button><button id="e_ign" title="เช่น เศษไม้ วัสดุ เครื่องมือ: จำไอคอนนี้แล้วข้ามทุกครั้ง">ไอเทมอื่น (ข้ามทุกครั้ง)</button><button id="e_del">ลบช่องนี้</button></div>`;
   // ภาพตัวอย่างของช่อง
   const R = c.R * 1.2; $('#crop').getContext('2d').drawImage(bmp, c.cx - R, c.cy - R, 2 * R, 2 * R, 0, 0, 240, 240);
-  let rar = c.rarity, st = c.stars;
+  let rar = c.rarity, st = c.stars, picked = false;
   d.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rar = b.dataset.r; d.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  d.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = +b.dataset.s; d.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  d.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = +b.dataset.s; picked = true; d.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   const doSave = () => {
     const name = $('#e_name').value.trim(), rad = $('#e_rad').checked, cnt = +$('#e_cnt').value || null;
     const it2 = name && (PPI.byName(name) || DATA.items.find(x => x.th === name));
     if (name && !it2) { $('#e_name').focus(); return toast('ไม่พบชื่อนี้ใน PetitPlanetDB เลือกจากรายการที่ขึ้นมา'); }
-    const o = slots[sel].ov = {rarity: rar, stars: st, count: cnt};
+    const stars = picked ? st : (slots[sel].ov || {}).stars; // ov.stars = ผู้ใช้กดเลือกดาวเองเท่านั้น (ใช้ยืนยันดาวทอง)
+    const o = slots[sel].ov = Object.assign({rarity: rar, count: cnt}, stars && {stars});
     if (!c.empty && rar) (L.rarityRef[rar] ||= []).push(c.ring); // ช่องว่าง = สีพื้นหน้า ไม่ใช่สีความหายาก
     if (it2) { o.name = it2.n; o.radiant = rad; o.ignored = false;
       if (c.sig) { L.icons = L.icons.filter(t => PPI.sigDist(t.sig, c.sig) > 8); L.icons.push({sig: c.sig, name: it2.n, radiant: rad}); } }
@@ -420,7 +421,7 @@ function renderSet() {
   $('#s_reset').onclick = () => { localStorage.removeItem('ppi.cfg'); location.reload(); };
   $('#x_exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({learn: L, unlocked: UI.unlocked, stock: STOCK})], {type: 'application/json'})); a.download = 'ppi-icons.json'; a.click(); };
   $('#x_impb').onclick = () => $('#x_imp').click();
-  $('#x_imp').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); L = Object.assign(L, j.learn); UI.unlocked = j.unlocked || UI.unlocked; STOCK = j.stock || STOCK; save(); renderSet(); run(); toast('นำเข้าแล้ว'); } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้'); } };
+  $('#x_imp').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); L = Object.assign(L, j.learn); UI.unlocked = j.unlocked || UI.unlocked; STOCK = j.stock ? PPI.unsureGold(j.stock) : STOCK; save(); renderSet(); run(); toast('นำเข้าแล้ว'); } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้'); } };
 }
 function tab(t) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); ['list', 'stock', 'cell', 'cook', 'set'].forEach(x => $('#' + x).hidden = x !== t); }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.t));

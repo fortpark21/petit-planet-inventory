@@ -13,11 +13,11 @@ Change all three (this file, `config.js`, `test.js`) together.
 | 1 | Radiant (ติ๊กเองรายชนิด) | ห้ามขาย ห้ามทำอาหาร ห้ามหมัก / never sell, cook or compost |
 | 2 | อาหาร (dish) | เก็บไว้ (ยังไม่มีกฎขาย) / keep (no selling rule yet) |
 | 3 | พืชผล ผลไม้ เห็ด ดอกไม้ | เก็บไว้ทำอาหาร / keep for cooking |
-| 4 | พื้นทองที่อ่านดาวไม่ได้ หรืออ่านไม่แน่ว่า 1–2★ หรือ 3★ | ต้องตรวจ ห้ามขึ้นว่าขายได้ / gold with unread or unsure stars: check by hand, never shown as sellable |
+| 4 | สัตว์พื้นทองที่โปรแกรมอ่านได้ต่ำกว่า 3★ หรืออ่านไม่ได้ และยังไม่ได้กดยืนยันดาว | ต้องตรวจ ห้ามขึ้นว่าขายได้ / gold creature read below 3★, stars not confirmed by you: check, never shown as sellable |
 | 5 | ของมีพิษ `noCook` (ตอนนี้: ปูใบ้หลังเต่าแดง Red Egg Crab) | ทำอาหารไม่ได้ ขายได้ เก็บ 2 / can't be cooked; sell all but 2 |
 | 6 | แมลง 1★ ทุกสีพื้น | เก็บไว้ทำปุ๋ย ไม่ขาย ไม่ทำอาหาร / keep for compost |
 | 7 | พื้นทอง 3★ | เอาไปทำอาหาร ห้ามขายสด / cook, never sell raw |
-| 8 | พื้นทอง 1–2★ | เก็บ 2 ที่เหลือขาย / sell all but 2 |
+| 8 | พื้นทอง 1–2★ (กดยืนยันดาวแล้ว) | เก็บ 2 ที่เหลือขาย / sell all but 2 |
 | 9 | อ่านดาวไม่ได้ (สีอื่น) | ไม่รู้ ให้คนดู / unknown, check by hand |
 | 10 | แมลงพื้นม่วง | เก็บ 2 ที่เหลือขาย / sell all but 2 |
 | 11 | ปลา/สัตว์ทะเล พื้นม่วง ทุกดาว | ห้ามขาย ใช้ทำอาหารได้ / never sell, may cook |

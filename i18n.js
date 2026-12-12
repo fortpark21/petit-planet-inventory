@@ -65,6 +65,7 @@
     'ลืมสิ่งที่สอน': 'Forget what you taught', 'ลืมสีที่สอน': 'Forget colours', 'ลืมเลขที่สอน': 'Forget digits', 'ลืมไอคอนที่สอน': 'Forget icons', 'ลืมแล้ว': 'Forgotten',
     'ลืมสีทั้งหมดที่สอนไว้?': 'Forget all taught colours?', 'ลืมตัวเลขทั้งหมดที่สอนไว้?': 'Forget all taught digits?',
     'ลืมไอคอนทั้งหมดที่สอนไว้? เครื่องหมาย Radiant และ "ไอเทมอื่น" จะหายด้วย ต้องสอน Radiant ใหม่ก่อนขาย': 'Forget all taught icons? Radiant and "Other item" marks go too. Teach Radiant again before selling.',
+    'ทอง: กดยืนยันดาวก่อน (อาจเป็น 3★)': 'Gold: confirm the stars first (could be 3★)',
     'ม.ค.': 'Jan', 'ก.พ.': 'Feb', 'มี.ค.': 'Mar', 'เม.ย.': 'Apr', 'พ.ค.': 'May', 'มิ.ย.': 'Jun', 'ก.ค.': 'Jul', 'ส.ค.': 'Aug', 'ก.ย.': 'Sep', 'ต.ค.': 'Oct', 'พ.ย.': 'Nov', 'ธ.ค.': 'Dec'
   };
   let RX = null, M = null;
