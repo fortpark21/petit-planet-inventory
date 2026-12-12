@@ -13,19 +13,20 @@ Change all three (this file, `config.js`, `test.js`) together.
 | 1 | Radiant (ติ๊กเองรายชนิด) | ห้ามขาย ห้ามทำอาหาร ห้ามหมัก / never sell, cook or compost |
 | 2 | อาหาร (dish) | เก็บไว้ (ยังไม่มีกฎขาย) / keep (no selling rule yet) |
 | 3 | พืชผล ผลไม้ เห็ด ดอกไม้ | เก็บไว้ทำอาหาร / keep for cooking |
-| 4 | ของมีพิษ `noCook` (ตอนนี้: ปูใบ้หลังเต่าแดง Red Egg Crab) | ทำอาหารไม่ได้ ขายได้ เก็บ 2 / can't be cooked; sell all but 2 |
-| 5 | แมลง 1★ ทุกสีพื้น | เก็บไว้ทำปุ๋ย ไม่ขาย ไม่ทำอาหาร / keep for compost |
-| 6 | พื้นทอง 3★ | เอาไปทำอาหาร ห้ามขายสด / cook, never sell raw |
-| 7 | พื้นทอง 1–2★ | เก็บ 2 ที่เหลือขาย / sell all but 2 |
-| 8 | อ่านดาวไม่ได้ | ไม่รู้ ให้คนดู / unknown, check by hand |
-| 9 | แมลงพื้นม่วง | เก็บ 2 ที่เหลือขาย / sell all but 2 |
-| 10 | ปลา/สัตว์ทะเล พื้นม่วง ทุกดาว | ห้ามขาย ใช้ทำอาหารได้ / never sell, may cook |
-| 11 | ปลาพื้นขาว 1★ | ห้ามขาย เก็บไว้ทำอาหาร / never sell, cook |
-| 12 | สัตว์ทะเลพื้นขาว 1–2★ (ปู กุ้ง หอย เม่น) | ห้ามขายสด ทำอาหารแล้วขายเป็นอาหาร / never sell raw, cook |
-| 13 | ทุกอย่าง 3★ (ที่เหลือ) | ทำอาหาร ได้มากกว่าขายสด / cook |
-| 14 | แมลงพื้นขาว 2★ | ขายหรือหมัก; ผีเสื้อ ด้วง หิ่งห้อย เก็บ 2 / sell or compost; keep 2 butterflies, beetles, fireflies |
-| 15 | ปลาพื้นขาว 2★ | ทำอาหารถ้าคุ้มกว่า ไม่งั้นขาย / cook if worth more, else sell |
-| 16 | อื่น ๆ | เก็บไว้ก่อน / keep for now |
+| 4 | พื้นทองที่อ่านดาวไม่ได้ หรืออ่านไม่แน่ว่า 1–2★ หรือ 3★ | ต้องตรวจ ห้ามขึ้นว่าขายได้ / gold with unread or unsure stars: check by hand, never shown as sellable |
+| 5 | ของมีพิษ `noCook` (ตอนนี้: ปูใบ้หลังเต่าแดง Red Egg Crab) | ทำอาหารไม่ได้ ขายได้ เก็บ 2 / can't be cooked; sell all but 2 |
+| 6 | แมลง 1★ ทุกสีพื้น | เก็บไว้ทำปุ๋ย ไม่ขาย ไม่ทำอาหาร / keep for compost |
+| 7 | พื้นทอง 3★ | เอาไปทำอาหาร ห้ามขายสด / cook, never sell raw |
+| 8 | พื้นทอง 1–2★ | เก็บ 2 ที่เหลือขาย / sell all but 2 |
+| 9 | อ่านดาวไม่ได้ (สีอื่น) | ไม่รู้ ให้คนดู / unknown, check by hand |
+| 10 | แมลงพื้นม่วง | เก็บ 2 ที่เหลือขาย / sell all but 2 |
+| 11 | ปลา/สัตว์ทะเล พื้นม่วง ทุกดาว | ห้ามขาย ใช้ทำอาหารได้ / never sell, may cook |
+| 12 | ปลาพื้นขาว 1★ | ห้ามขาย เก็บไว้ทำอาหาร / never sell, cook |
+| 13 | สัตว์ทะเลพื้นขาว 1–2★ (ปู กุ้ง หอย เม่น) | ห้ามขายสด ทำอาหารแล้วขายเป็นอาหาร / never sell raw, cook |
+| 14 | ทุกอย่าง 3★ (ที่เหลือ) | ทำอาหาร ได้มากกว่าขายสด / cook |
+| 15 | แมลงพื้นขาว 2★ | ขายหรือหมัก; ผีเสื้อ ด้วง หิ่งห้อย เก็บ 2 / sell or compost; keep 2 butterflies, beetles, fireflies |
+| 16 | ปลาพื้นขาว 2★ | ทำอาหารถ้าคุ้มกว่า ไม่งั้นขาย / cook if worth more, else sell |
+| 17 | อื่น ๆ | เก็บไว้ก่อน / keep for now |
 
 **เก็บขั้นต่ำ / Always keep:** ทุกไอเทมเหลืออย่างน้อย **2 ชิ้นต่อ ชื่อ + สีพื้น + ดาว** (ทั้งตอนขายและทำอาหาร) ไว้ทำเควส
 Every item keeps at least **2 per name + background + stars** (selling and cooking), for quests.
@@ -35,6 +36,7 @@ Every item keeps at least **2 per name + background + stars** (selling and cooki
 - ราคาจาน = ผลรวมราคาขายสดของวัตถุดิบ × ความชำนาญ (1 ×1, 2 ×1.10, 3 ×1.15) — dish price = sum of ingredient raw prices × mastery
   (ฟิตจากยอดขายจริง 8 ครั้ง; ชำนาญ 1 ยังไม่ได้ทดสอบ) — fitted to 8 real sales; mastery 1 untested
 - ไม่รู้ราคา = ไม่เดา (ไม่นับ) — unknown price is never guessed
+- ผลไม้ เห็ด พริกที่ไม่มีราคา ใช้ในแผนได้ โดยไม่นับทั้งในราคาจานและต้นทุน; เน้นเงินจะข้ามจานที่คิดเงินไม่ได้เลยและแจ้งเหตุผล — unpriced fruit, mushrooms and chili can be planned but count as neither price nor cost; Money mode skips dishes with no known value and says why
 
 ## 3. วัตถุดิบในสูตร / Recipe ingredients
 - "ปลา" ไม่รับปลากระเบน (Ray / Stingray / Whipray) — rays don't count as Fish (tested in game)

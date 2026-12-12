@@ -60,6 +60,11 @@
     'ช่องว่าง ข้ามไม่ได้': 'Empty slot, cannot skip', 'ทุกช่องรู้จักแล้ว': 'All slots are known', 'นำเข้าแล้ว': 'Imported', 'ลบช่องแล้ว': 'Slot deleted', 'ล้างคลังแล้ว วางภาพทั้งหมดได้เลย': 'Stock cleared, paste all screenshots',
     'เพิ่มช่องแล้ว': 'Slot added', 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้': 'This is not a backup file from this tool', 'ไม่พบชื่อนี้ใน PetitPlanetDB เลือกจากรายการที่ขึ้นมา': 'Name not found in the database; pick from the list',
     'JSON ไม่ถูกต้อง': 'Invalid JSON', 'เปิดไฟล์': 'Opening file', 'เกิน 1 วัน': 'over 1 day ago', 'Radiant: ห้ามขาย': 'Radiant: never sell',
+    'ไม่ทราบราคาวัตถุดิบ': 'unknown ingredient price', 'ไม่ทราบราคา จึงไม่นับ': 'No known price, not counted',
+    'ใช้เมื่อสอนผิด แล้วอ่านภาพเพี้ยน ลบแล้วกู้ไม่ได้ (ส่งออกเป็นไฟล์ไว้ก่อนได้) ค่าที่แก้มือในภาพที่เปิดอยู่จะถูกล้างด้วย ของที่บันทึกใน "คลังของฉัน" จากครั้งก่อนไม่เปลี่ยน ต้องกด "ล้างคลัง" แล้ววางภาพใหม่': 'Use after a wrong lesson makes reading go off. Cannot be undone (export a backup first). Manual fixes on open images are cleared too. Entries saved in "My stock" earlier stay; clear the stock and paste again.',
+    'ลืมสิ่งที่สอน': 'Forget what you taught', 'ลืมสีที่สอน': 'Forget colours', 'ลืมเลขที่สอน': 'Forget digits', 'ลืมไอคอนที่สอน': 'Forget icons', 'ลืมแล้ว': 'Forgotten',
+    'ลืมสีทั้งหมดที่สอนไว้?': 'Forget all taught colours?', 'ลืมตัวเลขทั้งหมดที่สอนไว้?': 'Forget all taught digits?',
+    'ลืมไอคอนทั้งหมดที่สอนไว้? เครื่องหมาย Radiant และ "ไอเทมอื่น" จะหายด้วย ต้องสอน Radiant ใหม่ก่อนขาย': 'Forget all taught icons? Radiant and "Other item" marks go too. Teach Radiant again before selling.',
     'ม.ค.': 'Jan', 'ก.พ.': 'Feb', 'มี.ค.': 'Mar', 'เม.ย.': 'Apr', 'พ.ค.': 'May', 'มิ.ย.': 'Jun', 'ก.ค.': 'Jul', 'ส.ค.': 'Aug', 'ก.ย.': 'Sep', 'ต.ค.': 'Oct', 'พ.ย.': 'Nov', 'ธ.ค.': 'Dec'
   };
   let RX = null, M = null;

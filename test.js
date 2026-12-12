@@ -210,4 +210,40 @@ assert.strictEqual(skip(C.groups.creature.k), 1, 'หมวดพืชยัง
   for (let i = 0; i < w*h; i++) im.data.set([229, 225, 203, 255], i*4);
   for (const ox of [50, 134]) for (let y = -42; y <= 42; y++) for (let x = -42; x <= 42; x++) if (x*x + y*y <= 42*42) im.data.set([159,133,165,255], ((50+y)*w + ox+x)*4);
   assert.strictEqual(PPI.detectSlots(im, C).length, 2, 'วงชิดกัน'); }
+{ // ทองที่อ่านดาวไม่ได้: ต้องตรวจ ไม่ใช่ขายได้
+  const g = it('Bluegill', 5, 0, 'gold'); PPI.applyRules([g], C, 3);
+  assert.strictEqual(g.status, 'unk'); assert.strictEqual(g.sellable, 0); assert.strictEqual(g.cookAvail || 0, 0);
+  const p = it('Red Egg Crab', 5, 0, 'gold'); PPI.applyRules([p], C, 3); assert.strictEqual(p.status, 'unk', 'ทองมีพิษ อ่านดาวไม่ได้ ก็ห้ามขาย'); }
+{ // ทอง 2★ จากภาพจริง (ภาพตัวอย่างไม่มีทอง 3★) ทำ ✦ หนึ่งดวงให้สีเพี้ยน: เกณฑ์ปกติเห็น 1 ดวง -> ต้องเป็นอ่านไม่ได้ ไม่ใช่ 1★
+  const f = Object.keys(S).find(f => [...S[f].rarity].some((r, i) => r === 'g' && S[f].stars[i] === '2'));
+  const i = [...S[f].rarity].findIndex((r, i) => r === 'g' && S[f].stars[i] === '2');
+  const im = {width: IMG[f].width, height: IMG[f].height, data: Uint8ClampedArray.from(IMG[f].data)}, sl = PPI.detectSlots(im, C), {cx, cy, R} = sl[i], hit = [];
+  for (let y = Math.round(cy - R); y < cy - 0.2*R; y++) for (let x = Math.round(cx - R); x < cx - 0.2*R; x++) { const k = (y*im.width + x)*4, rr = Math.hypot(x - cx, y - cy) / R;
+    if (rr > 0.7 && rr < 1.3 && PPI.dist([...im.data.slice(k, k+3)], C.vision.sparkle.color) < C.vision.sparkle.tol) hit.push([x, y, k]); }
+  const blob = [hit[0]]; // ทาเฉพาะ ✦ ดวงแรกทั้งดวง (พิกเซลที่ต่อกัน)
+  for (const [bx, by] of blob) for (const h of hit) if (!blob.includes(h) && Math.abs(h[0] - bx) <= 2 && Math.abs(h[1] - by) <= 2) blob.push(h);
+  for (const [, , k] of blob) im.data.set([255, 254, 184], k);
+  const read = loose => PPI.analyze(im, sl, {icons: [], rarityRef: {}, digits: []}, Object.assign({}, C, {vision: Object.assign({}, C.vision, {sparkle: Object.assign({}, C.vision.sparkle, {looseTol: loose})})}))[i].stars;
+  assert.strictEqual(read(C.vision.sparkle.tol), 1, 'ภาพทดสอบต้องทำให้เกณฑ์ปกติอ่านได้ 1 ดวง'); assert.strictEqual(read(C.vision.sparkle.looseTol), 0, 'ทองอ่านไม่แน่ = อ่านไม่ได้'); }
+{ // วัตถุดิบไม่มีราคา: เน้นพลังทำได้, เน้นเงินข้ามพร้อมบอกเหตุผล, ราคาจานนับเฉพาะของที่รู้ราคา
+  const opt = d => ({unlocked: rc => rc.d === d, ignoreOther: false, covered: all});
+  const only = DATA.recipes.find(r => r.ing.length && r.e != null && r.ing.every(([n]) => { const x = PPI.byName(n); return x && x.p == null; }));
+  assert(only, 'มีสูตรที่ใช้แต่ของไม่มีราคา');
+  const mk = () => { const st = only.ing.map(([n]) => it(n, 20, null)); PPI.applyRules(st, C, 99); return st; };
+  const money = PPI.planCooking(mk(), C, opt(only.d));
+  assert.strictEqual(money.steps.length, 0); assert(money.skipped.some(([r, why]) => r === only && /ไม่ทราบราคา/.test(why)), 'เน้นเงินต้องบอกเหตุผล');
+  const energy = PPI.planCooking(mk(), C, Object.assign({goal: 'energy'}, opt(only.d)));
+  assert(energy.steps.length && energy.steps.every(s => s.dough === 0 && s.noPrice.length), 'เน้นพลังทำได้ ไม่เดาราคา');
+  const mixed = DATA.recipes.find(r => { const p = r.ing.map(([n]) => PPI.byName(n)); return p.every(Boolean) && p.some(x => x.p == null) && p.some(x => x.p != null); });
+  if (mixed) { const st = mixed.ing.map(([n]) => it(n, 20, 1)); PPI.applyRules(st, C, 99);
+    const s = PPI.planCooking(st, C, opt(mixed.d)).steps[0];
+    if (s) assert(s.noPrice.length && s.dough > 0, 'สูตรผสม: มีราคาเฉพาะส่วนที่รู้'); const st1 = mixed.ing.map(([n]) => it(n, 20, 1)); PPI.applyRules(st1, C, 99);
+    const p1 = PPI.planCooking(st1, C, Object.assign({mastery: () => 1}, opt(mixed.d)));
+    assert(p1.steps.length || p1.skipped.some(([r, why]) => r === mixed && /ไม่ทราบราคา/.test(why)), 'ชำนาญ 1: ห้ามหายเงียบ');
+    console.log('สูตรผสม:', mixed.d, s ? s.dough : 'ไม่คุ้ม'); } }
+{ // ลืมสิ่งที่สอน: แยกสี เลข ไอคอน
+  const mk = () => [{icons: [1], rarityRef: {gold: [[1, 2, 3]]}, digits: [1]}, [{ov: {name: 'x', radiant: true, rarity: 'gold', count: 2, stars: 3}}, {}]];
+  for (const [kind, gone] of [['rarityRef', ['rarity']], ['digits', ['count']], ['icons', ['name', 'radiant']]]) { const [L, sl] = mk(); PPI.forget(L, sl, kind);
+    assert.deepStrictEqual(L[kind], kind === 'rarityRef' ? {} : []); assert.strictEqual(Object.keys(L).filter(k => JSON.stringify(L[k]).length > 2).length, 2, 'อีกสองอย่างยังอยู่');
+    assert.deepStrictEqual(Object.keys(sl[0].ov).sort(), ['count', 'name', 'radiant', 'rarity', 'stars'].filter(k => !gone.includes(k))); } }
 console.log('ALL OK');
