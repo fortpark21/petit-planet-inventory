@@ -9,7 +9,7 @@
  --font:"Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;font:15px/1.55 var(--font);color:var(--ink);background:var(--sand);height:100vh;display:grid;grid-template-rows:auto 1fr}
+body{margin:0;font:15px/1.55 var(--font);color:var(--ink);background:var(--sand);height:100vh;display:grid;grid-template-rows:auto 1fr auto}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--plum);outline-offset:2px}
 button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 14px}
@@ -118,6 +118,7 @@ ol.plan{margin:0 0 12px;padding-left:26px}ol.plan li::marker{font-weight:700;col
 details summary{cursor:pointer;color:var(--ink2)}
 textarea{height:300px;font-size:12px;font-family:Consolas,monospace}
 
+footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper);color:var(--ink2);font-size:12px;text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;transition:.2s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){header{flex-wrap:wrap}#summary{order:3;flex-basis:100%}body{height:auto}main{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}}
@@ -155,6 +156,7 @@ textarea{height:300px;font-size:12px;font-family:Consolas,monospace}
   <div class="pane" id="set" hidden></div>
  </aside>
 </main>
+<footer>เว็บแฟนเมด ไม่เกี่ยวข้องกับ HoYoverse · <span lang="en">Copyright © COGNOSPHERE. All Rights Reserved. All other property not derived from Petit Planet, and all rights, title, and interest therein (including intellectual property rights), belong to their respective rights holders.</span></footer>
 <div id="toast" role="status"></div>
 <datalist id="names"></datalist>
 <script src="config.js"></script><script src="data.js"></script><script src="digits.js"></script><script src="icons.js"></script><script src="core.js"></script><script src="i18n.js"></script>
