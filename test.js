@@ -10,7 +10,7 @@ for (const [f, t] of Object.entries(S)) {
   const cells = PPI.analyze(IMG[f], PPI.detectSlots(IMG[f], C), {icons: [], rarityRef: {}, digits: []}, C);
   assert.strictEqual(cells.length, t.counts.length, f + ' หาช่องได้ ' + cells.length);
   assert.deepStrictEqual(cells.map(c => c.rarity), [...t.rarity].map(k => RN[k]), f + ' สี');
-  assert.deepStrictEqual(cells.map(c => c.stars).join(''), t.stars, f + ' ดาว');
+  assert.deepStrictEqual(cells.map(c => c.stars).join(''), [...t.stars].map((s, i) => t.rarity[i] === 'g' && s < '3' ? '0' : s).join(''), f + ' ดาว (ทองต่ำกว่า 3★ รอยืนยัน)');
   const miss = i => (t.countMiss || []).includes(i);
   assert.deepStrictEqual(cells.map((c, i) => miss(i) ? -1 : c.glyphs.length), t.counts.map((n, i) => miss(i) ? -1 : n > 1 ? String(n).length : 0), f + ' ตำแหน่งเลข');
   assert(cells.every((c, i) => t.counts[i] > 1 ? c.count === null : c.count === 1), f + ' ยังไม่สอนเลข');
@@ -50,6 +50,7 @@ let cells = PPI.analyze(img, slots, L, C);
 const fish = DATA.items.filter(x => x.k === 'fish'), bug = DATA.items.find(x => x.k === 'bug');
 const names = cells.map((_, i) => i === 12 ? bug.n : fish[i].n); SAME.forEach(([a, b]) => names[b] = names[a]);
 cells.forEach((c, i) => { if (!SAME.some(p => p[1] === i)) L.icons.push({sig: c.sig, name: names[i], radiant: i === 0}); });
+slots.forEach((s, i) => { if (S['sample1.png'].rarity[i] === 'g') s.ov = {stars: +S['sample1.png'].stars[i]}; }); // ผู้ใช้กดยืนยันดาวทอง
 cells = PPI.analyze(img, slots, L, C);
 assert.deepStrictEqual(cells.map(c => c.count), COUNT);
 assert.deepStrictEqual(cells.map(c => c.name), names);
@@ -214,17 +215,23 @@ assert.strictEqual(skip(C.groups.creature.k), 1, 'หมวดพืชยัง
   const g = it('Bluegill', 5, 0, 'gold'); PPI.applyRules([g], C, 3);
   assert.strictEqual(g.status, 'unk'); assert.strictEqual(g.sellable, 0); assert.strictEqual(g.cookAvail || 0, 0);
   const p = it('Red Egg Crab', 5, 0, 'gold'); PPI.applyRules([p], C, 3); assert.strictEqual(p.status, 'unk', 'ทองมีพิษ อ่านดาวไม่ได้ ก็ห้ามขาย'); }
-{ // ทอง 2★ จากภาพจริง (ภาพตัวอย่างไม่มีทอง 3★) ทำ ✦ หนึ่งดวงให้สีเพี้ยน: เกณฑ์ปกติเห็น 1 ดวง -> ต้องเป็นอ่านไม่ได้ ไม่ใช่ 1★
-  const f = Object.keys(S).find(f => [...S[f].rarity].some((r, i) => r === 'g' && S[f].stars[i] === '2'));
-  const i = [...S[f].rarity].findIndex((r, i) => r === 'g' && S[f].stars[i] === '2');
-  const im = {width: IMG[f].width, height: IMG[f].height, data: Uint8ClampedArray.from(IMG[f].data)}, sl = PPI.detectSlots(im, C), {cx, cy, R} = sl[i], hit = [];
-  for (let y = Math.round(cy - R); y < cy - 0.2*R; y++) for (let x = Math.round(cx - R); x < cx - 0.2*R; x++) { const k = (y*im.width + x)*4, rr = Math.hypot(x - cx, y - cy) / R;
-    if (rr > 0.7 && rr < 1.3 && PPI.dist([...im.data.slice(k, k+3)], C.vision.sparkle.color) < C.vision.sparkle.tol) hit.push([x, y, k]); }
-  const blob = [hit[0]]; // ทาเฉพาะ ✦ ดวงแรกทั้งดวง (พิกเซลที่ต่อกัน)
-  for (const [bx, by] of blob) for (const h of hit) if (!blob.includes(h) && Math.abs(h[0] - bx) <= 2 && Math.abs(h[1] - by) <= 2) blob.push(h);
-  for (const [, , k] of blob) im.data.set([255, 254, 184], k);
-  const read = loose => PPI.analyze(im, sl, {icons: [], rarityRef: {}, digits: []}, Object.assign({}, C, {vision: Object.assign({}, C.vision, {sparkle: Object.assign({}, C.vision.sparkle, {looseTol: loose})})}))[i].stars;
-  assert.strictEqual(read(C.vision.sparkle.tol), 1, 'ภาพทดสอบต้องทำให้เกณฑ์ปกติอ่านได้ 1 ดวง'); assert.strictEqual(read(C.vision.sparkle.looseTol), 0, 'ทองอ่านไม่แน่ = อ่านไม่ได้'); }
+{ // ทอง 1-2★ จากภาพจริงทุกภาพ: ไม่ขายจนกว่ายืนยันดาว; ยืนยันแล้วขายได้
+  let gold = 0;
+  for (const f in S) { const sl = PPI.detectSlots(IMG[f], C), L0 = {icons: [], rarityRef: {}, digits: []};
+    const idx = [...S[f].rarity].flatMap((r, i) => r === 'g' && S[f].stars[i] < '3' ? [i] : []);
+    const read = () => { const cs = PPI.analyze(IMG[f], sl, L0, C); idx.forEach(i => cs[i].name = 'Bluegill'); return PPI.applyRules(cs, C, 3); };
+    let cs = read(); for (const i of idx) { gold++; assert.strictEqual(cs[i].status, 'unk', f + ':' + i); assert.strictEqual(cs[i].sellable, 0); assert.match(cs[i].rule.note, /ยืนยันดาว/); }
+    idx.forEach(i => sl[i].ov = {name: 'Bluegill', stars: +S[f].stars[i], count: 5}); cs = read(); if (idx.length) assert(cs[idx[0]].sellable > 0, f + ' ยืนยันแล้วขายได้'); }
+  assert(gold > 0, 'ภาพตัวอย่างมีทอง'); }
+{ // คลังของฉัน: ของเก่าที่ยังไม่ยืนยัน และภาพใหม่ที่ยังไม่ยืนยัน ต้องไม่เหลือแถวทองที่ขายได้ค้าง
+  const e = (stars, t, sure) => ({name: 'Bluegill', rarity: 'gold', stars, radiant: false, count: 5, t, sure});
+  const old = PPI.unsureGold({'Bluegill|gold|2|false': e(2, 1), 'Goldfish|gold|3|false': Object.assign(e(3, 1), {name: 'Goldfish'})});
+  assert.deepStrictEqual(Object.keys(old).sort(), ['Bluegill|gold||false', 'Goldfish|gold|3|false']);
+  const two = PPI.unsureGold({'Bluegill|gold|1|false': e(1, 1), 'Bluegill|gold|2|false': Object.assign(e(2, 2), {count: 3})});
+  assert.deepStrictEqual(Object.values(two).map(v => [v.count, v.t]), [[8, 2]], 'ยุบ 1★ กับ 2★ ต้องไม่ทำจำนวนหาย');
+  assert.deepStrictEqual(Object.keys(PPI.unsureGold({'Rice|gold|2|false': Object.assign(e(2, 1), {name: 'Rice'})})), ['Rice|gold|2|false'], 'พืชไม่ต้องยืนยันดาว');
+  const s1 = PPI.updateStock({'Bluegill|gold|2|false': e(2, 1, true)}, [e(null)], 2); assert.deepStrictEqual(Object.keys(s1), ['Bluegill|gold||false']);
+  const s2 = PPI.updateStock(s1, [e(1)], 3); assert.deepStrictEqual(Object.keys(s2), ['Bluegill|gold|1|false']); assert.deepStrictEqual(Object.keys(PPI.unsureGold(s2)), ['Bluegill|gold|1|false'], 'ยืนยันแล้วไม่ถูกรีเซ็ต'); }
 { // วัตถุดิบไม่มีราคา: เน้นพลังทำได้, เน้นเงินข้ามพร้อมบอกเหตุผล, ราคาจานนับเฉพาะของที่รู้ราคา
   const opt = d => ({unlocked: rc => rc.d === d, ignoreOther: false, covered: all});
   const only = DATA.recipes.find(r => r.ing.length && r.e != null && r.ing.every(([n]) => { const x = PPI.byName(n); return x && x.p == null; }));

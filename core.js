@@ -96,14 +96,10 @@
       const d = dist(ring, ref); if (d < best) { best = d; cell.rarity = k; } }
     // ดาว: นับกลุ่มสี ✦ มุมซ้ายบน
     const sx0 = Math.round(cx - 1.0*R), sy0 = Math.round(cy - 1.0*R), sw = Math.round(0.8*R), sh = sw;
-    const sparkles = tol => { const m = new Uint8Array(sw*sh);
-      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const p = px(img, sx0+x, sy0+y); const rr = Math.hypot(sx0+x-cx, sy0+y-cy) / R; m[y*sw+x] = rr > V.sparkle.rMin && rr < V.sparkle.rMax && dist(p, V.sparkle.color) < tol ? 1 : 0; } // ✦ อยู่บนขอบวง
-      const sp = blobs(sw, sh, m, V.sparkle.minArea).filter(b => Math.hypot(sx0+(b.x0+b.x1)/2-cx, sy0+(b.y0+b.y1)/2-cy) / R >= V.sparkle.rCenter); // ศูนย์กลาง ✦ อยู่บนขอบวง (ไม่ใช่ปีกสีครีมในวง)
-      return Math.min(sp.length, 3); };
-    cell.stars = sparkles(V.sparkle.tol); // 0 = อ่านไม่ได้
-    // ทอง 3★ ห้ามขายสด: ถ้าเกณฑ์สีที่หลวมกว่าเห็นดาวมากกว่า = อ่านไม่แน่ -> ถือว่าอ่านไม่ได้ (|| 40: ค่าที่ผู้ใช้บันทึกไว้เก่าไม่มี looseTol)
-    // shortcut: ✦ ที่ถูกบังหรือเพี้ยนสีเกิน looseTol ยังตรวจไม่เจอ, ปรับถ้าเจอภาพจริง
-    if (cell.rarity === 'gold' && cell.stars < 3 && sparkles(V.sparkle.looseTol || 40) > cell.stars) cell.stars = 0;
+    const m = new Uint8Array(sw*sh);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const p = px(img, sx0+x, sy0+y); const rr = Math.hypot(sx0+x-cx, sy0+y-cy) / R; m[y*sw+x] = rr > V.sparkle.rMin && rr < V.sparkle.rMax && dist(p, V.sparkle.color) < V.sparkle.tol ? 1 : 0; } // ✦ อยู่บนขอบวง
+    const sp = blobs(sw, sh, m, V.sparkle.minArea).filter(b => Math.hypot(sx0+(b.x0+b.x1)/2-cx, sy0+(b.y0+b.y1)/2-cy) / R >= V.sparkle.rCenter); // ศูนย์กลาง ✦ อยู่บนขอบวง (ไม่ใช่ปีกสีครีมในวง)
+    cell.stars = Math.min(sp.length, 3) || 0; // 0 = อ่านไม่ได้
     // จำนวน: glyph ที่ต่างจากสีพื้นวงกลมมุมขวาล่าง (ตัว+ขอบ). ไม่มี glyph = 1
     const kx0 = Math.round(cx + 0.1*R), ky0 = Math.round(cy + 0.35*R), kw = Math.round(0.95*R), kh = Math.round(0.7*R);
     const km = new Uint8Array(kw*kh);
@@ -182,6 +178,9 @@
         else if (t) { cell.name = t.name; cell.radiant = !!t.radiant; }
         else { const w = matchWeb(cell, C); if (w) { cell.name = w.name; cell.fromWeb = true; } } }
       if (s.ov) { Object.assign(cell, s.ov); cell.empty = false; }
+      // ทอง 3★ ห้ามขายสด และโปรแกรมอาจอ่านเป็น 1-2★: สัตว์พื้นทองที่อ่านได้ต่ำกว่า 3★ ถือว่าไม่รู้ดาวจนกว่าผู้ใช้กดยืนยัน (ov.stars)
+      const k = (byName(cell.name) || {}).k;
+      if (cell.rarity === 'gold' && cell.stars < 3 && !(s.ov && s.ov.stars) && (!k || ['fish', 'bug', 'shore'].includes(k))) cell.stars = 0;
       return cell;
     });
   }
@@ -204,7 +203,7 @@
     // ยังไม่มีกฎขายสำหรับพืช/อาหาร: เก็บไว้ก่อน (พืชนับเป็นวัตถุดิบทำอาหาร)
     if (K === 'dish') return {act: 'keep', reserve: 0, cook: false, note: 'อาหาร: ยังไม่มีกฎขาย (เก็บไว้ก่อน)'};
     if (!['fish', 'bug', 'shore'].includes(K)) return {act: 'keep', reserve: 0, cook: true, note: 'วัตถุดิบ: เก็บไว้ทำอาหาร (ยังไม่มีกฎขาย)'};
-    if (r === 'gold' && !s) return unk('อ่านดาวไม่ได้'); // ก่อนกฎขายทุกข้อของทอง (รวมของมีพิษ): อาจเป็นทอง 3★
+    if (r === 'gold' && !s) return unk('ทอง: กดยืนยันดาวก่อน (อาจเป็น 3★)'); // ก่อนกฎขายทุกข้อของทอง (รวมของมีพิษ)
     if (C.noCook.includes(it.n)) return {act: 'sell', reserve: res, cook: false, note: 'มีพิษ ทำอาหารไม่ได้: เก็บ ' + res + ' ที่เหลือขาย'};
     if (s === 1 && C.keep1Star.includes(K)) return {act: 'keep', reserve: 0, cook: false, note: 'แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'};
     const THREE = {act: 'keep', reserve: 0, cook: true, noSell: true, note: '3★: เอาไปทำอาหาร ได้มากกว่าขายสด'};
@@ -258,6 +257,23 @@
       for (const k in per) best[k] = Math.max(best[k] || 0, per[k]); }
     return {items: Object.entries(best).map(([k, count]) => { const [name, rarity, stars, rad] = k.split('|');
       return {name, rarity, stars: +stars || null, radiant: rad === 'true', count}; }), unk};
+  }
+
+  // ใส่ผลของชุดภาพเวลา t ลงคลัง; ทองที่ยังไม่ยืนยันดาว (stars null) กับที่ยืนยันแล้ว แทนที่ของเก่ากันได้ ไม่ให้เหลือจำนวนค้างที่ขึ้นว่าขายได้
+  const stockKey = it => [it.name, it.rarity, it.stars, it.radiant].join('|');
+  function updateStock(stock, items, t) {
+    for (const it of items) {
+      if (it.rarity === 'gold' && !(it.stars >= 3)) for (const stars of it.stars ? [null] : [1, 2]) { const k = stockKey(Object.assign({}, it, {stars})); if (stock[k] && stock[k].t < t) delete stock[k]; }
+      stock[stockKey(it)] = Object.assign(it, {t, sure: true});
+    }
+    return stock;
+  }
+  // คลังที่บันทึกก่อนมีการยืนยันดาว: ทอง 1-2★ กลับเป็นยังไม่ยืนยัน
+  function unsureGold(stock) {
+    for (const [k, v] of Object.entries(stock)) if (v.rarity === 'gold' && v.stars < 3 && v.stars && !v.sure && !['dish', 'crop', 'fruit', 'mushroom', 'flower'].includes((byName(v.name) || {}).k)) {
+      delete stock[k]; v.stars = null; const n = stockKey(v), old = stock[n]; // 1★ กับ 2★ ยุบเป็นแถวเดียว: รวมจำนวน
+      stock[n] = old ? Object.assign(v, {count: v.count + old.count, t: Math.max(v.t, old.t)}) : v; }
+    return stock;
   }
 
   // ---- ทำอาหาร ----
@@ -345,5 +361,5 @@
   function applyDone(stock, done) {
     for (const d of done || []) for (const [k, q] of Object.entries(d.use)) { const s = stock[k]; if (s && (s.t || 0) <= d.t) s.count = Math.max(0, s.count - q); }
     return stock; }
-  root.PPI = {forget, applyDone, rawValue, dishPrice, matchSpec, IGNORE, mergeShots, parseIng, iconSig, hex, matchWeb, analyze, detectSlots, sortSlots, analyzeCell, applyRules, planCooking, rule, byName, sigDist, dist};
+  root.PPI = {updateStock, unsureGold, forget, applyDone, rawValue, dishPrice, matchSpec, IGNORE, mergeShots, parseIng, iconSig, hex, matchWeb, analyze, detectSlots, sortSlots, analyzeCell, applyRules, planCooking, rule, byName, sigDist, dist};
 })(typeof window !== 'undefined' ? window : globalThis);
