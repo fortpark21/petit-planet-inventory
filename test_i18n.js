@@ -8,4 +8,7 @@ a.strictEqual(T('เหลือทำอีก 2540 โด'), 'Still to cook: 2
 a.strictEqual(T('แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'), 'Bug 1★: keep for compost do not sell (not for cooking)');
 a.strictEqual(T('เว็บแฟนเมด ไม่เกี่ยวข้องกับ HoYoverse · '), 'Fan-made, not affiliated with HoYoverse · '); // ประกาศท้ายหน้า
 a.match(fs.readFileSync(__dirname + '/index.html', 'utf8'), /<footer>[^]*Copyright © COGNOSPHERE\. All Rights Reserved\.[^]*respective rights holders\.[^]*<\/footer>/);
+// ตัวนับคนเข้า: มีแค่สคริปต์ GoatCounter ตัวเดียว path คงที่ (ให้ bossweb รวมยอดได้)
+{ const h = fs.readFileSync(__dirname + '/index.html', 'utf8'), g = h.match(/<script data-goatcounter=[^>]*>/g) || [];
+  a.strictEqual(g.length, 1); a.match(g[0], /fortpark21\.goatcounter\.com\/count/); a.match(g[0], /"path":"\/petit-planet-inventory\/"/); }
 console.log('i18n OK');
