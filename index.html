@@ -375,7 +375,7 @@ function renderCook() {
          <small>ได้มากกว่าขายวัตถุดิบสด +${r.steps.reduce((a, e) => a + e.profit, 0).toLocaleString()} · ราคาจาน = ราคาขายสดวัตถุดิบรวม × ความชำนาญ</small></div>`) + `
        <ol class="steps">${r.steps.map((s, i) => `<li class="step"><label class="done"><input type="checkbox" data-step="${i}"><span>ทำแล้ว</span></label>
          <div class="body"><div class="top">${pic(s.rc.d, 'dishpic')}<b>${esc(s.rc.th || s.rc.d)}</b><span class="n">×${s.n} จาน</span>${s.rounds > 1 ? `<span class="rd">รอบ ${s.round}/${s.rounds}</span>` : ''}${UI.goal === 'energy' ? `<span class="dough">+${s.energy} พลัง</span><small class="cost">เสีย ${s.cost} โด · สะสม ${acc[i]} พลัง</small>` : `<span class="dough">${s.dough.toLocaleString()} โด</span>`}</div>
-         <p class="per">ใส่จานละ ${s.per} ชิ้น ใช้ของในรอบนี้ให้หมดพอดี</p>
+         <p class="per">ใส่จานละ ${s.per} ชิ้น ใช้ของในรอบนี้ให้หมดพอดี</p>${s.noPrice.length ? `<p class="per">ไม่ทราบราคา จึงไม่นับ: ${s.noPrice.map(n => esc(nmOf(n))).join(', ')}</p>` : ''}
          <div class="mix">${s.items.map(x => `<figure>${ico(x, x.qty)}<figcaption>${esc(nmOf(x.name))}<b>${RARITY[x.rarity] || ''} ${'✦'.repeat(x.stars || 0)}</b></figcaption></figure>`).join('')}</div>
          <small>${lvSel(s.rc)}</small></div></li>`).join('')}</ol>
        <details><summary>ของที่เหลือหลังทำอาหารและขาย</summary><div class="chips">${stockCells.filter(c => c.rule && c.count != null).map(c => [c, c.count - (c.cookUsed || 0) - (c.sellable || 0)]).filter(([, n]) => n > 0)
@@ -406,10 +406,16 @@ function renderSet() {
   $('#set').innerHTML = `<h3 style="margin-top:0">สำรองสิ่งที่สอนไว้</h3>
    <p class="hint">จำไอคอนไว้ ${L.icons.length} ตัว เก็บไฟล์สำรองไว้เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
    <div class="actions"><button id="x_exp">ส่งออกเป็นไฟล์</button><button id="x_impb">นำเข้าไฟล์</button><input type="file" id="x_imp" accept=".json" hidden></div>
+   <h3>ลืมสิ่งที่สอน</h3>
+   <p class="hint">ใช้เมื่อสอนผิด แล้วอ่านภาพเพี้ยน ลบแล้วกู้ไม่ได้ (ส่งออกเป็นไฟล์ไว้ก่อนได้) ค่าที่แก้มือในภาพที่เปิดอยู่จะถูกล้างด้วย ของที่บันทึกใน "คลังของฉัน" จากครั้งก่อนไม่เปลี่ยน ต้องกด "ล้างคลัง" แล้ววางภาพใหม่</p>
+   <div class="actions"><button data-forget="rarityRef">ลืมสีที่สอน</button><button data-forget="digits">ลืมเลขที่สอน</button><button data-forget="icons">ลืมไอคอนที่สอน</button></div>
    <h3>กฎและการอ่านภาพ</h3>
    <p class="hint">เช่น reserve = จำนวนที่เก็บสำรอง, noSellPurple = ชนิดพื้นม่วงที่ห้ามขาย, keep1Star = ชนิดที่ 1★ เก็บไม่ขาย</p>
    <details><summary>แก้ค่าแบบละเอียด (JSON)</summary><textarea id="s_cfg" spellcheck="false">${esc(JSON.stringify(CONFIG, null, 1))}</textarea>
    <div class="actions"><button class="primary" id="s_save">บันทึกค่า</button><button id="s_reset">คืนค่าเริ่มต้น</button></div></details>`;
+  const FORGET = {rarityRef: 'ลืมสีทั้งหมดที่สอนไว้?', digits: 'ลืมตัวเลขทั้งหมดที่สอนไว้?', icons: 'ลืมไอคอนทั้งหมดที่สอนไว้? เครื่องหมาย Radiant และ "ไอเทมอื่น" จะหายด้วย ต้องสอน Radiant ใหม่ก่อนขาย'};
+  document.querySelectorAll('[data-forget]').forEach(b => b.onclick = () => { const k = b.dataset.forget; if (!confirm(window.T ? T(FORGET[k]) : FORGET[k])) return;
+    PPI.forget(L, shots.flatMap(s => s.slots), k); save(); run(); renderSet(); toast('ลืมแล้ว'); });
   $('#s_save').onclick = () => { try { localStorage.setItem('ppi.cfg', JSON.stringify(JSON.parse($('#s_cfg').value))); location.reload(); } catch (e) { toast('JSON ไม่ถูกต้อง: ' + e.message); } };
   $('#s_reset').onclick = () => { localStorage.removeItem('ppi.cfg'); location.reload(); };
   $('#x_exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({learn: L, unlocked: UI.unlocked, stock: STOCK})], {type: 'application/json'})); a.download = 'ppi-icons.json'; a.click(); };

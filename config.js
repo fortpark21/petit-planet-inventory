@@ -42,7 +42,7 @@ window.CONFIG = {
     detect: {pageBg: null /* null = หาเอง หรือใส่ [r,g,b] */, bgDist: 30, erode: 2, minR: 10, maxRFrac: 0.5, round: 0.85, sizeTol: 0.35},
     rarityRef: {white: [[203,203,198]], purple: [[159,133,165]], gold: [[211,166,60]], teal: [[132,181,187]]}, // สีพื้นอ้างอิง (teal = พื้นฟ้าของพืช/อาหาร ยังไม่รู้ความหมาย นับเท่าขาวตอนทำอาหาร) (เรียนเพิ่มได้จากการแก้ช่อง)
     emptyDist: 25,                      // สีพื้นวงกลมใกล้สีพื้นหลังคลังเท่านี้ = ช่องว่าง
-    sparkle: {color: [255,254,214], tol: 22, rMin: 0.7, rMax: 1.3, rCenter: 0.88, minArea: 4}, // ✦ สีครีม บนขอบวงมุมซ้ายบน (ระยะจากศูนย์กลาง rMin..rMax ×R)
+    sparkle: {color: [255,254,214], tol: 22, looseTol: 40, rMin: 0.7, rMax: 1.3, rCenter: 0.88, minArea: 4}, // ✦ สีครีม บนขอบวงมุมซ้ายบน (ระยะจากศูนย์กลาง rMin..rMax ×R)
     count: {darkLum: 110, haloLum: 180, haloRingDist: 20, halo: 0.4, minH: 0.2, minFill: 0.3, maxDigitDist: 0.25}, // เลขมุมขวาล่าง: พิกเซลมืดกว่า darkLum
     web: {ks: [1.35, 1.55, 1.75, 1.95], maxDist: 60, minMargin: 12, minRatio: 0.25}, // ไอคอนเว็บ: ขนาดตัวไอเทม = k×R (หลายขนาด), ระยะยอมรับ, ต้องห่างอันดับสอง >= minMargin และ >= minRatio×ระยะ (ภาพจริง 10 ภาพ: ถูก 91% ผิด 0, ไอเทมอื่นถูกเดาชื่อ 1/259)
     sig: {bgDist: 45, maxDist: 35}      // ลายนิ้วมือไอคอน: ตัดสีพื้น / ระยะยอมรับ

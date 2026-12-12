@@ -96,10 +96,14 @@
       const d = dist(ring, ref); if (d < best) { best = d; cell.rarity = k; } }
     // ดาว: นับกลุ่มสี ✦ มุมซ้ายบน
     const sx0 = Math.round(cx - 1.0*R), sy0 = Math.round(cy - 1.0*R), sw = Math.round(0.8*R), sh = sw;
-    const m = new Uint8Array(sw*sh);
-    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const p = px(img, sx0+x, sy0+y); const rr = Math.hypot(sx0+x-cx, sy0+y-cy) / R; m[y*sw+x] = rr > V.sparkle.rMin && rr < V.sparkle.rMax && dist(p, V.sparkle.color) < V.sparkle.tol ? 1 : 0; } // ✦ อยู่บนขอบวง
-    const sp = blobs(sw, sh, m, V.sparkle.minArea).filter(b => Math.hypot(sx0+(b.x0+b.x1)/2-cx, sy0+(b.y0+b.y1)/2-cy) / R >= V.sparkle.rCenter); // ศูนย์กลาง ✦ อยู่บนขอบวง (ไม่ใช่ปีกสีครีมในวง)
-    cell.stars = Math.min(sp.length, 3) || 0; // 0 = อ่านไม่ได้
+    const sparkles = tol => { const m = new Uint8Array(sw*sh);
+      for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const p = px(img, sx0+x, sy0+y); const rr = Math.hypot(sx0+x-cx, sy0+y-cy) / R; m[y*sw+x] = rr > V.sparkle.rMin && rr < V.sparkle.rMax && dist(p, V.sparkle.color) < tol ? 1 : 0; } // ✦ อยู่บนขอบวง
+      const sp = blobs(sw, sh, m, V.sparkle.minArea).filter(b => Math.hypot(sx0+(b.x0+b.x1)/2-cx, sy0+(b.y0+b.y1)/2-cy) / R >= V.sparkle.rCenter); // ศูนย์กลาง ✦ อยู่บนขอบวง (ไม่ใช่ปีกสีครีมในวง)
+      return Math.min(sp.length, 3); };
+    cell.stars = sparkles(V.sparkle.tol); // 0 = อ่านไม่ได้
+    // ทอง 3★ ห้ามขายสด: ถ้าเกณฑ์สีที่หลวมกว่าเห็นดาวมากกว่า = อ่านไม่แน่ -> ถือว่าอ่านไม่ได้ (|| 40: ค่าที่ผู้ใช้บันทึกไว้เก่าไม่มี looseTol)
+    // shortcut: ✦ ที่ถูกบังหรือเพี้ยนสีเกิน looseTol ยังตรวจไม่เจอ, ปรับถ้าเจอภาพจริง
+    if (cell.rarity === 'gold' && cell.stars < 3 && sparkles(V.sparkle.looseTol || 40) > cell.stars) cell.stars = 0;
     // จำนวน: glyph ที่ต่างจากสีพื้นวงกลมมุมขวาล่าง (ตัว+ขอบ). ไม่มี glyph = 1
     const kx0 = Math.round(cx + 0.1*R), ky0 = Math.round(cy + 0.35*R), kw = Math.round(0.95*R), kh = Math.round(0.7*R);
     const km = new Uint8Array(kw*kh);
@@ -182,6 +186,13 @@
     });
   }
 
+  // ลืมสิ่งที่สอน: kind = 'rarityRef' | 'digits' | 'icons' (ล้างค่าที่แก้มือในภาพที่เปิดอยู่ด้วย)
+  function forget(L, slots, kind) {
+    L[kind] = kind === 'rarityRef' ? {} : [];
+    const keys = {rarityRef: ['rarity'], digits: ['count'], icons: ['name', 'radiant', 'ignored']}[kind];
+    for (const s of slots) if (s.ov) for (const k of keys) delete s.ov[k];
+  }
+
   // ---- กฎ ----
   const DB = () => root.DATA.items;
   const byName = n => DB().find(x => x.n === n);
@@ -193,12 +204,13 @@
     // ยังไม่มีกฎขายสำหรับพืช/อาหาร: เก็บไว้ก่อน (พืชนับเป็นวัตถุดิบทำอาหาร)
     if (K === 'dish') return {act: 'keep', reserve: 0, cook: false, note: 'อาหาร: ยังไม่มีกฎขาย (เก็บไว้ก่อน)'};
     if (!['fish', 'bug', 'shore'].includes(K)) return {act: 'keep', reserve: 0, cook: true, note: 'วัตถุดิบ: เก็บไว้ทำอาหาร (ยังไม่มีกฎขาย)'};
+    if (r === 'gold' && !s) return unk('อ่านดาวไม่ได้'); // ก่อนกฎขายทุกข้อของทอง (รวมของมีพิษ): อาจเป็นทอง 3★
     if (C.noCook.includes(it.n)) return {act: 'sell', reserve: res, cook: false, note: 'มีพิษ ทำอาหารไม่ได้: เก็บ ' + res + ' ที่เหลือขาย'};
     if (s === 1 && C.keep1Star.includes(K)) return {act: 'keep', reserve: 0, cook: false, note: 'แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'};
     const THREE = {act: 'keep', reserve: 0, cook: true, noSell: true, note: '3★: เอาไปทำอาหาร ได้มากกว่าขายสด'};
     if (r === 'gold' && s === 3) return THREE;
-    if (r === 'gold') return {act: 'sell', reserve: res, cook: false, note: 'ทอง: เก็บ ' + res + ' ที่เหลือขาย'};
     if (!s) return unk('อ่านดาวไม่ได้');
+    if (r === 'gold') return {act: 'sell', reserve: res, cook: false, note: 'ทอง: เก็บ ' + res + ' ที่เหลือขาย'};
     if (r === 'purple' && K === 'bug') return {act: 'sell', reserve: res, cook: false, note: 'แมลงม่วง: เก็บ ' + res + ' ที่เหลือขาย'};
     if (r === 'purple' && C.noSellPurple.includes(K)) return {act: 'no', reserve: 0, cook: true, noSell: true, note: 'ม่วง ปลา/สัตว์ทะเล: ห้ามขายทุกดาว (ใช้ทำอาหารได้)'};
     if (r === 'white' && s === 1 && C.noSellWhite1Star.includes(K)) return {act: 'no', reserve: 0, cook: true, noSell: true, note: 'ปลาขาว 1★: ห้ามขาย เก็บไว้ทำอาหาร'};
@@ -280,7 +292,8 @@
     // ต้นทุน = ราคาขายสดที่เสียไป; ของที่กฎห้ามขายสด ขายไม่ได้อยู่แล้ว = 0
     // วัตถุดิบนอกคลัง (นม ไข่ ฯลฯ ตอนติ๊กสมมติ) ไม่รู้ราคา: ไม่นับทั้งราคาจานและต้นทุน
     const cost1 = u => u.cell.rule && u.cell.rule.noSell ? 0 : u.raw;
-    pool.forEach(u => u.raw = rawValue(u.cell, C));
+    pool.forEach(u => { const v = rawValue(u.cell, C); u.noPrice = v == null; u.raw = v ?? 0; }); // ไม่รู้ราคา = ไม่นับ (เหมือนวัตถุดิบนอกคลัง)
+    const unpriced = new Set(); // สูตรที่ทำได้แต่ไม่คุ้มเมื่อคิดเงิน เพราะมีของไม่ทราบราคา
     const lvOf = rc => (opts.mastery && opts.mastery(rc)) || C.defaultMastery || 1;
     const res = {}, steps = new Map();
     const keyOf = c => [c.name, c.rarity, c.stars, !!c.radiant].join('|');
@@ -292,22 +305,24 @@
           let pick = null;
           for (const u of pool) { if ((tmp.get(u) ?? u.left) <= 0 || !matchSpec(s.spec, u.it) || u.rar < s.minRar || (s.exact && u.rar !== s.minRar)) continue;
             // เน้นพลัง: หยิบชิ้นที่เสียเงินน้อยสุด (เท่ากันเอาชิ้นราคาต่ำกว่า เก็บของดีไว้ขาย)
-            if (u.raw == null) continue; const sc = opts.goal === 'energy' ? -cost1(u) - u.raw / 1e4 : u.raw * C.mastery[m] - cost1(u); if (!pick || sc > pick.sc) pick = Object.assign(u, {sc}); }
+            const sc = opts.goal === 'energy' ? -cost1(u) - u.raw / 1e4 : u.raw * C.mastery[m] - cost1(u); if (!pick || sc > pick.sc) pick = Object.assign(u, {sc}); }
           if (!pick) { ok = false; break; }
           tmp.set(pick, (tmp.get(pick) ?? pick.left) - 1); used.push(pick); cost += cost1(pick); }
         if (!ok) continue;
         const price = dishPrice(used.map(u => u.raw), m, C), profit = price - cost;
         if (opts.goal === 'energy') { const val = cd.rc.e / (cost + 1); // พลังต่อโดที่เสียไป
           if (!best || val > best.val || (val === best.val && cd.rc.e > best.cd.rc.e)) best = {cd, used, profit, cost, price, m, val}; continue; }
+        if (profit <= 0 && used.some(u => u.noPrice)) unpriced.add(cd.rc);
         if (profit > 0 && (!best || profit > best.profit || (profit === best.profit && used.length < best.used.length))) best = {cd, used, profit, cost, price, m};
       }
       if (!best) break;
       const e = res[best.cd.rc.d] ||= {rc: best.cd.rc, n: 0, profit: 0, dough: 0, mastery: best.m, mats: {}};
       e.n++; e.profit += best.profit; e.dough += best.price;
       // จำวัตถุดิบของแต่ละจานไว้ แบ่งเป็นรอบปรุงตอนท้าย
-      (steps.get(best.cd.rc.d) || steps.set(best.cd.rc.d, {rc: best.cd.rc, m: best.m, dishes: []}).get(best.cd.rc.d)).dishes.push({cells: best.used.map(u => u.cell), price: best.price, profit: best.profit, cost: best.cost});
+      (steps.get(best.cd.rc.d) || steps.set(best.cd.rc.d, {rc: best.cd.rc, m: best.m, dishes: []}).get(best.cd.rc.d)).dishes.push({noPrice: best.used.filter(u => u.noPrice).map(u => u.it.n), cells: best.used.map(u => u.cell), price: best.price, profit: best.profit, cost: best.cost});
       for (const u of best.used) { u.left--; u.cell.cookUsed++; e.mats[u.it.n + ' (' + u.cell.rarity + ' ' + u.cell.stars + '★)'] = (e.mats[u.it.n + ' (' + u.cell.rarity + ' ' + u.cell.stars + '★)'] || 0) + 1; }
     }
+    if (opts.goal !== 'energy') for (const rc of unpriced) if (!res[rc.d]) skipped.push([rc, 'ไม่ทราบราคาวัตถุดิบ']);
     // หน่วยที่ใช้ทำอาหารไม่ถือว่าขายได้
     for (const c of cells) if (c.cookUsed && c.rule && c.rule.act === 'sell') { c.sellable = Math.max(0, c.sellable - c.cookUsed);
       c.status = c.sellable > 0 ? 'green' : 'yellow'; }
@@ -320,7 +335,7 @@
         for (const c of part.flatMap(d => d.cells)) { const k = keyOf(c), x = items.find(x => x.key === k);
           if (x) x.qty++; else items.push({key: k, name: c.name, rarity: c.rarity, stars: c.stars, radiant: !!c.radiant, qty: 1}); }
         items.sort((a, b) => rk(b) - rk(a) || (b.stars || 0) - (a.stars || 0));
-        out.push({key: e.rc.d + '#' + (i + 1), rc: e.rc, round: i + 1, rounds: nb, n: part.length, per: part[0].cells.length, mastery: e.mastery, items,
+        out.push({noPrice: [...new Set(part.flatMap(d => d.noPrice))], key: e.rc.d + '#' + (i + 1), rc: e.rc, round: i + 1, rounds: nb, n: part.length, per: part[0].cells.length, mastery: e.mastery, items,
           dough: part.reduce((a, d) => a + d.price, 0), profit: part.reduce((a, d) => a + d.profit, 0), cost: part.reduce((a, d) => a + d.cost, 0), energy: e.rc.e == null ? null : part.length * e.rc.e}); }
     }
     if (opts.goal === 'energy') out.sort((a, b) => b.energy / (b.cost + 1) - a.energy / (a.cost + 1)); // คุ้มพลังที่สุดก่อน
@@ -330,5 +345,5 @@
   function applyDone(stock, done) {
     for (const d of done || []) for (const [k, q] of Object.entries(d.use)) { const s = stock[k]; if (s && (s.t || 0) <= d.t) s.count = Math.max(0, s.count - q); }
     return stock; }
-  root.PPI = {applyDone, rawValue, dishPrice, matchSpec, IGNORE, mergeShots, parseIng, iconSig, hex, matchWeb, analyze, detectSlots, sortSlots, analyzeCell, applyRules, planCooking, rule, byName, sigDist, dist};
+  root.PPI = {forget, applyDone, rawValue, dishPrice, matchSpec, IGNORE, mergeShots, parseIng, iconSig, hex, matchWeb, analyze, detectSlots, sortSlots, analyzeCell, applyRules, planCooking, rule, byName, sigDist, dist};
 })(typeof window !== 'undefined' ? window : globalThis);
