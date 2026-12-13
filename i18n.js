@@ -20,6 +20,8 @@
     'ภาพนี้': 'This image', 'คลังของฉัน': 'My stock', 'สอนช่อง': 'Teach slot', 'ทำอาหาร': 'Cooking', 'ตั้งค่า': 'Settings',
     'ยังไม่รู้ชื่อ': 'Unknown name', 'ช่อง สอนต่อ': 'slots — teach next', 'คลิกเพื่อสอนชื่อ': 'click to teach the name',
     'ทั้งหมด': 'All', 'ขายได้': 'Sellable', 'ห้ามขายสด': 'never sell raw', 'ห้ามขายทุกดาว': 'never sell (any stars)', 'ห้ามขาย': 'Never sell', 'ต้องตรวจ': 'Check', 'ไอเทมอื่น': 'Other item',
+    'แมลง 1★ เก็บไว้ทำปุ๋ยหรือขาย': 'Bug 1★: keep for compost or sell', 'สำหรับเควส (เก็บไว้ 2 ชิ้น)': 'For quests (keep 2)', 'ที่เหลือเก็บไว้ทำปุ๋ย': 'keep the rest for compost',
+    'ขึ้นว่าสำหรับเควส (เก็บไว้ 2 ชิ้น) เสมอ ไม่ว่าเลือกแบบไหน': 'always show "For quests (keep 2)", whichever you pick', 'แมลงเควส': 'Quest bugs', 'แมลง 1★: ขายได้': 'Bug 1★: sell',
     'เก็บไว้ทำอาหาร': 'keep for cooking', 'เก็บไว้ทำปุ๋ย': 'keep for compost', 'เก็บไว้ก่อน': 'keep for now', 'ที่เหลือขาย/หมัก': 'sell or compost the rest', 'ที่เหลือขาย': 'sell the rest',
     'ขายเป็นอาหารแทน': 'sell as dishes instead', 'ไม่ใช้ทำอาหาร': 'not for cooking', 'ใช้ทำอาหารได้': 'may be cooked', 'ทำอาหารถ้าคุ้มสุด ไม่งั้นขาย': 'cook if worth more, else sell',
     'เอาไปทำอาหาร ได้มากกว่าขายสด': 'cook it, worth more than selling raw', 'มีพิษ ทำอาหารไม่ได้': 'Poisonous, cannot be cooked', 'ยังไม่มีกฎขายสำหรับ': 'No selling rule yet for ', 'แบบนี้': '',

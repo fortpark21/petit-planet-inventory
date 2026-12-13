@@ -303,12 +303,12 @@ function renderStock() {
   const by = G => stockCells.filter(c => G.k.includes(kindOf(c))).sort((a, b) => kindOf(a).localeCompare(kindOf(b)) || nm(a).localeCompare(nm(b), 'th'));
   const unk = shots.flatMap(s => s.cells || []).filter(c => !c.empty && !c.ignored && (!c.name || c.count == null)).length;
   $('#stock').innerHTML = `<p class="hint">วางภาพทุกหน้าคลังรวมกันได้ ไม่ต้องแยกหมวด ภาพที่ซ้อนกันไม่นับซ้ำ ภาพใหม่อัปเดตเฉพาะไอเทมที่เห็น ของที่ไม่อยู่ในภาพคงจำนวนเดิมพร้อมเวลาที่เห็นล่าสุด</p>
-   <div class="actions"><button id="wipe">ล้างคลัง เริ่มสแกนใหม่ทั้งหมด</button></div>` +
+   <div class="actions"><button id="wipe">ล้างคลัง เริ่มสแกนใหม่ทั้งหมด</button></div>${bugModeHtml()}` +
    (unk ? `<p class="hint">ภาพที่วางรอบนี้ยังไม่รู้ชื่อหรือจำนวน ${unk} ช่อง (ไม่นับรวม) สอนในแท็บภาพนี้ หรือกด "ไอเทมอื่น" ถ้าไม่เกี่ยวข้อง</p>` : '') +
    Object.values(CONFIG.groups).map(G => { const rows = by(G);
     return `<div class="grp"><h3>${G.th}<small>${rows.length ? rows.length + ' รายการ' : 'ยังไม่มี'}</small></h3>` +
      rows.map(c => `<div class="row" style="cursor:default">${coin(c)}<span class="t"><b>${esc(nm(c))}</b><small class="${Date.now() - c.t >= 864e5 ? 'old' : ''}">เห็นล่าสุด ${when(c.t)} · ${esc(c.rule ? c.rule.note : '')}</small></span><span class="pill ${c.status}">${label(c)}</span></div>`).join('') + '</div>'; }).join('');
-  $('#wipe').onclick = wipe;
+  $('#wipe').onclick = wipe; bindBugMode();
 }
 
 // ---------- แก้/สอนช่อง ----------
@@ -405,8 +405,17 @@ function renderCook() {
 }
 
 // ---------- ตั้งค่า / สำรอง ----------
+// แมลง 1★ เก็บทำปุ๋ยหรือขาย: ผู้เล่นเลือกเอง เก็บทับ config ใน localStorage (ppi.cfg)
+const questNames = () => (CONFIG.questBugs || []).map(nmOf).join(', ');
+const bugModeHtml = () => `<div class="field"><span>แมลง 1★</span><div class="seg">${[['compost', 'เก็บไว้ทำปุ๋ย'], ['sell', 'ขายได้']].map(([v, t]) =>
+  `<button data-bugmode="${v}" aria-pressed="${(CONFIG.bugMode || 'compost') === v}">${t}</button>`).join('')}</div></div>
+  <p class="hint">แมลงเควส (${esc(questNames())}) ขึ้นว่าสำหรับเควส (เก็บไว้ ${CONFIG.reserve} ชิ้น) เสมอ ไม่ว่าเลือกแบบไหน</p>`;
+function bindBugMode() { document.querySelectorAll('[data-bugmode]').forEach(b => b.onclick = () => {
+  const o = LS('ppi.cfg', {}); o.bugMode = CONFIG.bugMode = b.dataset.bugmode; localStorage.setItem('ppi.cfg', JSON.stringify(o));
+  run(); renderSet(); toast(CONFIG.bugMode === 'sell' ? 'แมลง 1★: ขายได้' : 'แมลง 1★: เก็บไว้ทำปุ๋ย'); }); }
 function renderSet() {
-  $('#set').innerHTML = `<h3 style="margin-top:0">สำรองสิ่งที่สอนไว้</h3>
+  $('#set').innerHTML = `<h3 style="margin-top:0">แมลง 1★ เก็บไว้ทำปุ๋ยหรือขาย</h3>${bugModeHtml()}
+   <h3>สำรองสิ่งที่สอนไว้</h3>
    <p class="hint">จำไอคอนไว้ ${L.icons.length} ตัว เก็บไฟล์สำรองไว้เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
    <div class="actions"><button id="x_exp">ส่งออกเป็นไฟล์</button><button id="x_impb">นำเข้าไฟล์</button><input type="file" id="x_imp" accept=".json" hidden></div>
    <h3>ลืมสิ่งที่สอน</h3>
@@ -419,6 +428,7 @@ function renderSet() {
   const FORGET = {rarityRef: 'ลืมสีทั้งหมดที่สอนไว้?', digits: 'ลืมตัวเลขทั้งหมดที่สอนไว้?', icons: 'ลืมไอคอนทั้งหมดที่สอนไว้? เครื่องหมาย Radiant และ "ไอเทมอื่น" จะหายด้วย ต้องสอน Radiant ใหม่ก่อนขาย'};
   document.querySelectorAll('[data-forget]').forEach(b => b.onclick = () => { const k = b.dataset.forget; if (!confirm(window.T ? T(FORGET[k]) : FORGET[k])) return;
     PPI.forget(L, shots.flatMap(s => s.slots), k); save(); run(); renderSet(); toast('ลืมแล้ว'); });
+  bindBugMode();
   $('#s_save').onclick = () => { try { localStorage.setItem('ppi.cfg', JSON.stringify(JSON.parse($('#s_cfg').value))); location.reload(); } catch (e) { toast('JSON ไม่ถูกต้อง: ' + e.message); } };
   $('#s_reset').onclick = () => { localStorage.removeItem('ppi.cfg'); location.reload(); };
   $('#x_exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({learn: L, unlocked: UI.unlocked, stock: STOCK})], {type: 'application/json'})); a.download = 'ppi-icons.json'; a.click(); };

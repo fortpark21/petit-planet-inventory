@@ -196,7 +196,15 @@
   const DB = () => root.DATA.items;
   const byName = n => DB().find(x => x.n === n);
   const unk = note => ({act: 'unk', reserve: 0, cook: false, note});
+  const questLabel = C => 'สำหรับเควส (เก็บไว้ ' + C.reserve + ' ชิ้น)';
+  const isQuestBug = (it, C) => !!it && it.k === 'bug' && (C.questBugs || []).includes(it.n);
+  // แมลงเควส: ผลขายใด ๆ ต้องเก็บไว้ reserve ชิ้น และขึ้นป้ายสำหรับเควส
   function rule(cell, C, cookLv) { // -> {act:'no'|'keep'|'sell'|'unk', reserve, cook, note}
+    const ru = baseRule(cell, C, cookLv), it = byName(cell.name);
+    if (ru.act !== 'sell' || !isQuestBug(it, C)) return ru;
+    return Object.assign({}, ru, {reserve: Math.max(ru.reserve, C.reserve), quest: true, note: questLabel(C) + (cell.rarity === 'white' ? ' ที่เหลือขาย/หมัก' : ' ที่เหลือขาย')});
+  }
+  function baseRule(cell, C, cookLv) {
     const it = byName(cell.name); if (!it) return unk('ยังไม่รู้ชื่อไอเทม');
     const {rarity: r, stars: s} = cell, K = it.k, res = C.reserve;
     if (cell.radiant) return {act: 'no', reserve: 0, cook: false, note: 'Radiant: ห้ามขาย/ทำอาหาร/หมัก'};
@@ -205,7 +213,9 @@
     if (!['fish', 'bug', 'shore'].includes(K)) return {act: 'keep', reserve: 0, cook: true, note: 'วัตถุดิบ: เก็บไว้ทำอาหาร (ยังไม่มีกฎขาย)'};
     if (r === 'gold' && !s) return unk('ทอง: กดยืนยันดาวก่อน (อาจเป็น 3★)'); // ก่อนกฎขายทุกข้อของทอง (รวมของมีพิษ)
     if (C.noCook.includes(it.n)) return {act: 'sell', reserve: res, cook: false, note: 'มีพิษ ทำอาหารไม่ได้: เก็บ ' + res + ' ที่เหลือขาย'};
-    if (s === 1 && C.keep1Star.includes(K)) return {act: 'keep', reserve: 0, cook: false, note: 'แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'};
+    // แมลง 1★: เก็บไว้ทำปุ๋ย เว้นแต่ผู้เล่นเลือก "ขาย" (bugMode = 'sell') จึงไปใช้กฎแมลงข้อถัดไปตามสีพื้น
+    if (s === 1 && C.keep1Star.includes(K) && !(K === 'bug' && C.bugMode === 'sell'))
+      return {act: 'keep', reserve: 0, cook: false, quest: isQuestBug(it, C), note: isQuestBug(it, C) ? questLabel(C) + ' ที่เหลือเก็บไว้ทำปุ๋ย' : 'แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'};
     const THREE = {act: 'keep', reserve: 0, cook: true, noSell: true, note: '3★: เอาไปทำอาหาร ได้มากกว่าขายสด'};
     if (r === 'gold' && s === 3) return THREE;
     if (!s) return unk('อ่านดาวไม่ได้');
