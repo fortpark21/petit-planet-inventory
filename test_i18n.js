@@ -8,6 +8,7 @@ a.strictEqual(T('เหลือทำอีก 2540 โด'), 'Still to cook: 2
 a.strictEqual(T('แมลง 1★: เก็บไว้ทำปุ๋ย ไม่ขาย (ไม่ใช้ทำอาหาร)'), 'Bug 1★: keep for compost do not sell (not for cooking)');
 a.strictEqual(T('สำหรับเควส (เก็บไว้ 2 ชิ้น) ที่เหลือเก็บไว้ทำปุ๋ย'), 'For quests (keep 2) keep the rest for compost');
 a.strictEqual(T('สำหรับเควส (เก็บไว้ 2 ชิ้น) ที่เหลือขาย'), 'For quests (keep 2) sell the rest');
+a.strictEqual(T('แตะวงกลมหรือปุ่ม "เลือกภาพ" แล้วเลือกภาพหน้าคลัง (เลือกหลายภาพพร้อมกันได้)'), 'Tap the circle or "Choose images", then pick inventory screenshots (several at once is fine)');
 a.strictEqual(T('เว็บแฟนเมด ไม่เกี่ยวข้องกับ HoYoverse · '), 'Fan-made, not affiliated with HoYoverse · '); // ประกาศท้ายหน้า
 a.match(fs.readFileSync(__dirname + '/index.html', 'utf8'), /<footer>[^]*Copyright © COGNOSPHERE\. All Rights Reserved\.[^]*respective rights holders\.[^]*<\/footer>/);
 // ตัวนับคนเข้า: มีแค่สคริปต์ GoatCounter ตัวเดียว path คงที่ (ให้ bossweb รวมยอดได้)
