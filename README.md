@@ -28,3 +28,4 @@ then suggests what to sell, keep or cook, and builds a cooking plan (money-focus
 - `index.html` the app · `core.js` logic · `config.js` rules · `data.js` item data · `icons.js` icon signatures · `digits.js` number templates
 - Developer scripts (`build_*.js`, `build_data.py`, `fetch_images.js`, `measure_icons.js`) expect a local `../PetitPlanetDB` database
 - `node test.js` needs the author's sample screenshots, which are not published
+- `node test_rules.js` and `node test_i18n.js` need no screenshots (sell/keep rules, English phrases)

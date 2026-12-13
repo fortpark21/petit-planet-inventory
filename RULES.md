@@ -15,7 +15,7 @@ Change all three (this file, `config.js`, `test.js`) together.
 | 3 | พืชผล ผลไม้ เห็ด ดอกไม้ | เก็บไว้ทำอาหาร / keep for cooking |
 | 4 | สัตว์พื้นทองที่โปรแกรมอ่านได้ต่ำกว่า 3★ หรืออ่านไม่ได้ และยังไม่ได้กดยืนยันดาว | ต้องตรวจ ห้ามขึ้นว่าขายได้ / gold creature read below 3★, stars not confirmed by you: check, never shown as sellable |
 | 5 | ของมีพิษ `noCook` (ตอนนี้: ปูใบ้หลังเต่าแดง Red Egg Crab) | ทำอาหารไม่ได้ ขายได้ เก็บ 2 / can't be cooked; sell all but 2 |
-| 6 | แมลง 1★ ทุกสีพื้น | เก็บไว้ทำปุ๋ย ไม่ขาย ไม่ทำอาหาร / keep for compost |
+| 6 | แมลง 1★ ทุกสีพื้น (เลือกได้ในหน้าตั้งค่า: `bugMode`) | **เก็บไว้ทำปุ๋ย** (ค่าเริ่มต้น): เก็บหมด ไม่ขาย ไม่ทำอาหาร · **ขายได้**: ข้ามข้อนี้ ไปใช้กฎแมลงข้อถัดไปตามสีพื้น / keep for compost (default) or sell: follow the normal bug rules below |
 | 7 | พื้นทอง 3★ | เอาไปทำอาหาร ห้ามขายสด / cook, never sell raw |
 | 8 | พื้นทอง 1–2★ (กดยืนยันดาวแล้ว) | เก็บ 2 ที่เหลือขาย / sell all but 2 |
 | 9 | อ่านดาวไม่ได้ (สีอื่น) | ไม่รู้ ให้คนดู / unknown, check by hand |
@@ -27,6 +27,10 @@ Change all three (this file, `config.js`, `test.js`) together.
 | 15 | แมลงพื้นขาว 2★ | ขายหรือหมัก; ผีเสื้อ ด้วง หิ่งห้อย เก็บ 2 / sell or compost; keep 2 butterflies, beetles, fireflies |
 | 16 | ปลาพื้นขาว 2★ | ทำอาหารถ้าคุ้มกว่า ไม่งั้นขาย / cook if worth more, else sell |
 | 17 | อื่น ๆ | เก็บไว้ก่อน / keep for now |
+
+**แมลงเควส / Quest bugs** (`questBugs`): ผีเสื้อไหม Silk Moth, ด้วงดิน Ground Beetle, ด้วงกว่าง Kabuto Beetle, ผึ้ง Honey Bee, หิ่งห้อย Firefly, ด้วงเต่าเขียว Green Tortoise Beetle
+ขึ้นว่า **"สำหรับเควส (เก็บไว้ 2 ชิ้น)"** ทุกครั้งที่กฎให้เก็บไว้ทำปุ๋ยหรือให้ขาย และเก็บไว้อย่างน้อย 2 ชิ้นเสมอ ไม่ว่าเลือกเก็บหรือขาย (Radiant, ทองรอยืนยันดาว, 3★ ใช้กฎเดิม)
+Shown as "For quests (keep 2)" and always keep 2, whichever 1★ bug option is picked.
 
 **เก็บขั้นต่ำ / Always keep:** ทุกไอเทมเหลืออย่างน้อย **2 ชิ้นต่อ ชื่อ + สีพื้น + ดาว** (ทั้งตอนขายและทำอาหาร) ไว้ทำเควส
 Every item keeps at least **2 per name + background + stars** (selling and cooking), for quests.

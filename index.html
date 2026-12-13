@@ -7,13 +7,14 @@
  --plum:#9f85a5;--honey:#d3a63c;--mist:#cbcbc6;
  --sell:#3f8a3a;--keep:#c98f0c;--no:#c2412d;--unk:#8a8378;
  --font:"Leelawadee UI","Noto Sans Thai","Sarabun",Tahoma,sans-serif}
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [hidden]{display:none!important}
 body{margin:0;font:15px/1.55 var(--font);color:var(--ink);background:var(--sand);height:100vh;display:grid;grid-template-rows:auto 1fr auto}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--plum);outline-offset:2px}
-button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 14px}
-button:hover{border-color:var(--ink2)}
+button{touch-action:manipulation;cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 14px}
+@media (hover:hover){button:hover{border-color:var(--ink2)}}
 button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 button.ghost{background:none;border-color:transparent;color:var(--ink2)}
 button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
@@ -22,6 +23,9 @@ header{display:flex;align-items:center;gap:18px;padding:10px 20px;border-bottom:
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
 .brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--plum) 0 33%,var(--honey) 0 66%,var(--mist) 0)}
 #summary{flex:1;font-size:16px}
+header .links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:30px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sand);color:var(--ink);font-size:13px;text-decoration:none;white-space:nowrap}
+@media (hover:hover){.links a:hover{border-color:var(--ink2)}}
 #summary b{font-size:22px}
 #summary .sell b{color:var(--sell)}
 
@@ -32,7 +36,7 @@ main{display:grid;grid-template-columns:1fr 430px;min-height:0}
 #cv{display:block;max-width:100%;border-radius:14px;box-shadow:0 1px 0 var(--line);cursor:pointer}
 #cv.adding{cursor:crosshair}
 #empty{display:grid;place-items:center;min-height:70vh;text-align:center}
-#empty .slot{width:220px;height:220px;border-radius:50%;border:3px dashed var(--ink2);display:grid;place-items:center;margin:0 auto 20px;transition:background .15s,border-color .15s}
+#empty .slot{cursor:pointer;width:220px;height:220px;border-radius:50%;border:3px dashed var(--ink2);display:grid;place-items:center;margin:0 auto 20px;transition:background .15s,border-color .15s}
 body.drag #empty .slot{background:var(--plum);border-color:var(--plum);color:#fff}
 #empty .slot span{font-size:19px;font-weight:700;max-width:150px}
 #empty ol{display:inline-block;text-align:left;color:var(--ink2);margin:0;padding-left:22px}
@@ -54,7 +58,7 @@ h3{font-size:16px;margin:18px 0 8px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:5px}
 
 .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent}
-.row:hover{background:var(--sand)}
+@media (hover:hover){.row:hover{background:var(--sand)}}
 .row.sel{border-color:var(--plum);background:var(--sand)}
 .coin{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--ink);position:relative}
 .coin.white{background:var(--mist)}.coin.teal{background:#84b5bb}.coin.purple{background:var(--plum);color:#fff}.coin.gold{background:var(--honey)}
@@ -122,11 +126,44 @@ footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper)
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--paper);padding:8px 18px;border-radius:999px;transition:.2s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:900px){header{flex-wrap:wrap}#summary{order:3;flex-basis:100%}body{height:auto}main{grid-template-columns:1fr}aside{border-left:none;border-top:1px solid var(--line)}}
+.touch{display:none}
+/* มือถือ: แท็บติดล่างจอ (นิ้วโป้งเอื้อมถึง), ปุ่มสูง 44px, ช่องกรอก 16px (iOS ไม่ซูม), ไม่มีเลื่อนข้าง */
+@media (max-width:640px){
+ body{overflow-x:clip;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+ header{gap:8px 10px;padding:8px 12px}
+ .brand{font-size:16px;flex:1;white-space:normal;line-height:1.2}
+ header .links{order:4;flex-basis:100%}
+ #summary{font-size:15px}#summary b{font-size:19px}
+ #stage{padding:10px 12px}
+ #empty{min-height:auto;padding:16px 0}
+ #empty .slot{width:180px;height:180px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);border-bottom:none;padding:0 0 env(safe-area-inset-bottom);gap:0;box-shadow:0 -2px 8px rgba(69,57,43,.08)}
+ nav button{flex:1 1 0;min-height:56px;border-radius:0;padding:6px 2px;font-size:13px;line-height:1.25}
+ nav button.on{background:var(--sand);box-shadow:inset 0 3px 0 var(--plum)}
+ .pane{padding:12px 12px 24px}
+ .row{grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:10px 4px}
+ .teach{grid-template-columns:96px minmax(0,1fr);gap:10px}#crop{width:96px;height:96px}
+ .mix figure{width:68px}
+ footer{padding:6px 12px 10px;font-size:11px}
+ #toast{bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);text-align:center}
+}
+@media (pointer:coarse){
+ button{min-height:44px;padding:8px 16px}
+ .filters button{min-height:40px;padding:6px 12px}
+ .links a{min-height:40px;padding:6px 14px}
+ .seg button{min-width:48px}
+ .swatch{width:44px;height:44px;min-height:44px}
+ input,select,textarea,select.lv{font-size:16px}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px}
+ .step .done input{width:28px;height:28px}
+ .desk{display:none}.touch{display:list-item}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
  <div class="brand"><i></i>จัดคลัง Petit Planet</div>
  <div id="summary" aria-live="polite">วางภาพคลังเพื่อเริ่ม</div>
+ <div class="links" role="navigation" aria-label="เครื่องมืออื่น"><a href="https://fortpark21.github.io/petit-planet-farm-planner/" target="_blank" rel="noopener" title="เปิดในแท็บใหม่">ผังปลูกผัก ↗</a><a href="https://fortpark21.github.io/petit-planet-farm-planner/kitchen-garden/" target="_blank" rel="noopener" title="เปิดในแท็บใหม่">ครัวในสวน ↗</a></div>
  <button id="lang" type="button" aria-label="Language / ภาษา">English</button>
  <label><button class="primary" id="pickfile" type="button">เลือกภาพ</button><input type="file" id="file" accept="image/*" multiple hidden></label>
 </header>
@@ -142,7 +179,7 @@ footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper)
   <div id="empty">
    <div>
     <div class="slot"><span>วางภาพคลังที่นี่</span></div>
-    <ol><li>กด <kbd>Ctrl</kbd>+<kbd>V</kbd> หรือลากภาพหน้าคลังมาวาง (หลายภาพพร้อมกันได้)</li><li>เครื่องมือหาช่อง ดาว และจำนวนเอง</li><li>ของทุกหมวดรวมไว้ใน "คลังของฉัน" ใช้คำนวณเมนูอาหาร</li></ol>
+    <ol><li class="desk">กด <kbd>Ctrl</kbd>+<kbd>V</kbd> หรือลากภาพหน้าคลังมาวาง (หลายภาพพร้อมกันได้)</li><li class="touch">แตะวงกลมหรือปุ่ม "เลือกภาพ" แล้วเลือกภาพหน้าคลัง (เลือกหลายภาพพร้อมกันได้)</li><li>เครื่องมือหาช่อง ดาว และจำนวนเอง</li><li>ของทุกหมวดรวมไว้ใน "คลังของฉัน" ใช้คำนวณเมนูอาหาร</li></ol>
    </div>
   </div>
   <canvas id="cv" hidden></canvas>
@@ -211,7 +248,7 @@ addEventListener('paste', e => { const f = [...e.clipboardData.items].filter(i =
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
 addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); const f = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (f.length) loadFiles(f); });
-$('#pickfile').onclick = () => $('#file').click();
+$('#pickfile').onclick = $('#empty .slot').onclick = () => $('#file').click();
 $('#file').onchange = e => { loadFiles([...e.target.files]); e.target.value = ''; };
 
 // ---------- ช่อง: หาวงกลมอัตโนมัติ + เพิ่ม/ลบเอง ----------
@@ -303,12 +340,12 @@ function renderStock() {
   const by = G => stockCells.filter(c => G.k.includes(kindOf(c))).sort((a, b) => kindOf(a).localeCompare(kindOf(b)) || nm(a).localeCompare(nm(b), 'th'));
   const unk = shots.flatMap(s => s.cells || []).filter(c => !c.empty && !c.ignored && (!c.name || c.count == null)).length;
   $('#stock').innerHTML = `<p class="hint">วางภาพทุกหน้าคลังรวมกันได้ ไม่ต้องแยกหมวด ภาพที่ซ้อนกันไม่นับซ้ำ ภาพใหม่อัปเดตเฉพาะไอเทมที่เห็น ของที่ไม่อยู่ในภาพคงจำนวนเดิมพร้อมเวลาที่เห็นล่าสุด</p>
-   <div class="actions"><button id="wipe">ล้างคลัง เริ่มสแกนใหม่ทั้งหมด</button></div>` +
+   <div class="actions"><button id="wipe">ล้างคลัง เริ่มสแกนใหม่ทั้งหมด</button></div>${bugModeHtml()}` +
    (unk ? `<p class="hint">ภาพที่วางรอบนี้ยังไม่รู้ชื่อหรือจำนวน ${unk} ช่อง (ไม่นับรวม) สอนในแท็บภาพนี้ หรือกด "ไอเทมอื่น" ถ้าไม่เกี่ยวข้อง</p>` : '') +
    Object.values(CONFIG.groups).map(G => { const rows = by(G);
     return `<div class="grp"><h3>${G.th}<small>${rows.length ? rows.length + ' รายการ' : 'ยังไม่มี'}</small></h3>` +
      rows.map(c => `<div class="row" style="cursor:default">${coin(c)}<span class="t"><b>${esc(nm(c))}</b><small class="${Date.now() - c.t >= 864e5 ? 'old' : ''}">เห็นล่าสุด ${when(c.t)} · ${esc(c.rule ? c.rule.note : '')}</small></span><span class="pill ${c.status}">${label(c)}</span></div>`).join('') + '</div>'; }).join('');
-  $('#wipe').onclick = wipe;
+  $('#wipe').onclick = wipe; bindBugMode();
 }
 
 // ---------- แก้/สอนช่อง ----------
@@ -405,8 +442,17 @@ function renderCook() {
 }
 
 // ---------- ตั้งค่า / สำรอง ----------
+// แมลง 1★ เก็บทำปุ๋ยหรือขาย: ผู้เล่นเลือกเอง เก็บทับ config ใน localStorage (ppi.cfg)
+const questNames = () => (CONFIG.questBugs || []).map(nmOf).join(', ');
+const bugModeHtml = () => `<div class="field"><span>แมลง 1★</span><div class="seg">${[['compost', 'เก็บไว้ทำปุ๋ย'], ['sell', 'ขายได้']].map(([v, t]) =>
+  `<button data-bugmode="${v}" aria-pressed="${(CONFIG.bugMode || 'compost') === v}">${t}</button>`).join('')}</div></div>
+  <p class="hint">แมลงเควส (${esc(questNames())}) ขึ้นว่าสำหรับเควส (เก็บไว้ ${CONFIG.reserve} ชิ้น) เสมอ ไม่ว่าเลือกแบบไหน</p>`;
+function bindBugMode() { document.querySelectorAll('[data-bugmode]').forEach(b => b.onclick = () => {
+  const o = LS('ppi.cfg', {}); o.bugMode = CONFIG.bugMode = b.dataset.bugmode; localStorage.setItem('ppi.cfg', JSON.stringify(o));
+  run(); renderSet(); toast(CONFIG.bugMode === 'sell' ? 'แมลง 1★: ขายได้' : 'แมลง 1★: เก็บไว้ทำปุ๋ย'); }); }
 function renderSet() {
-  $('#set').innerHTML = `<h3 style="margin-top:0">สำรองสิ่งที่สอนไว้</h3>
+  $('#set').innerHTML = `<h3 style="margin-top:0">แมลง 1★ เก็บไว้ทำปุ๋ยหรือขาย</h3>${bugModeHtml()}
+   <h3>สำรองสิ่งที่สอนไว้</h3>
    <p class="hint">จำไอคอนไว้ ${L.icons.length} ตัว เก็บไฟล์สำรองไว้เผื่อล้างเบราว์เซอร์หรือย้ายเครื่อง</p>
    <div class="actions"><button id="x_exp">ส่งออกเป็นไฟล์</button><button id="x_impb">นำเข้าไฟล์</button><input type="file" id="x_imp" accept=".json" hidden></div>
    <h3>ลืมสิ่งที่สอน</h3>
@@ -419,13 +465,16 @@ function renderSet() {
   const FORGET = {rarityRef: 'ลืมสีทั้งหมดที่สอนไว้?', digits: 'ลืมตัวเลขทั้งหมดที่สอนไว้?', icons: 'ลืมไอคอนทั้งหมดที่สอนไว้? เครื่องหมาย Radiant และ "ไอเทมอื่น" จะหายด้วย ต้องสอน Radiant ใหม่ก่อนขาย'};
   document.querySelectorAll('[data-forget]').forEach(b => b.onclick = () => { const k = b.dataset.forget; if (!confirm(window.T ? T(FORGET[k]) : FORGET[k])) return;
     PPI.forget(L, shots.flatMap(s => s.slots), k); save(); run(); renderSet(); toast('ลืมแล้ว'); });
+  bindBugMode();
   $('#s_save').onclick = () => { try { localStorage.setItem('ppi.cfg', JSON.stringify(JSON.parse($('#s_cfg').value))); location.reload(); } catch (e) { toast('JSON ไม่ถูกต้อง: ' + e.message); } };
   $('#s_reset').onclick = () => { localStorage.removeItem('ppi.cfg'); location.reload(); };
   $('#x_exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({learn: L, unlocked: UI.unlocked, stock: STOCK})], {type: 'application/json'})); a.download = 'ppi-icons.json'; a.click(); };
   $('#x_impb').onclick = () => $('#x_imp').click();
   $('#x_imp').onchange = async e => { try { const j = JSON.parse(await e.target.files[0].text()); L = Object.assign(L, j.learn); UI.unlocked = j.unlocked || UI.unlocked; STOCK = j.stock ? PPI.unsureGold(j.stock) : STOCK; save(); renderSet(); run(); toast('นำเข้าแล้ว'); } catch { toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของเครื่องมือนี้'); } };
 }
-function tab(t) { document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); ['list', 'stock', 'cell', 'cook', 'set'].forEach(x => $('#' + x).hidden = x !== t); }
+function tab(t) { document.querySelectorAll('nav button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-current', b.dataset.t === t ? 'page' : 'false'); }); ['list', 'stock', 'cell', 'cook', 'set'].forEach(x => $('#' + x).hidden = x !== t);
+  // มือถือ: แท็บอยู่ล่างจอ แผงอยู่ใต้ภาพ -> เลื่อนไปที่แผงที่เลือก
+  if (matchMedia('(max-width:640px)').matches) $('#' + t).scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => tab(b.dataset.t));
 renderSet(); run();
 </script>
