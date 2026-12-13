@@ -23,6 +23,9 @@ header{display:flex;align-items:center;gap:18px;padding:10px 20px;border-bottom:
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;white-space:nowrap}
 .brand i{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--plum) 0 33%,var(--honey) 0 66%,var(--mist) 0)}
 #summary{flex:1;font-size:16px}
+header .links{display:flex;gap:6px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:30px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--sand);color:var(--ink);font-size:13px;text-decoration:none;white-space:nowrap}
+@media (hover:hover){.links a:hover{border-color:var(--ink2)}}
 #summary b{font-size:22px}
 #summary .sell b{color:var(--sell)}
 
@@ -129,6 +132,7 @@ footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper)
  body{overflow-x:clip;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
  header{gap:8px 10px;padding:8px 12px}
  .brand{font-size:16px;flex:1;white-space:normal;line-height:1.2}
+ header .links{order:4;flex-basis:100%}
  #summary{font-size:15px}#summary b{font-size:19px}
  #stage{padding:10px 12px}
  #empty{min-height:auto;padding:16px 0}
@@ -146,6 +150,7 @@ footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper)
 @media (pointer:coarse){
  button{min-height:44px;padding:8px 16px}
  .filters button{min-height:40px;padding:6px 12px}
+ .links a{min-height:40px;padding:6px 14px}
  .seg button{min-width:48px}
  .swatch{width:44px;height:44px;min-height:44px}
  input,select,textarea,select.lv{font-size:16px}
@@ -158,6 +163,7 @@ footer{padding:4px 20px;border-top:1px solid var(--line);background:var(--paper)
 <header>
  <div class="brand"><i></i>จัดคลัง Petit Planet</div>
  <div id="summary" aria-live="polite">วางภาพคลังเพื่อเริ่ม</div>
+ <div class="links" role="navigation" aria-label="เครื่องมืออื่น"><a href="https://fortpark21.github.io/petit-planet-farm-planner/" target="_blank" rel="noopener" title="เปิดในแท็บใหม่">ผังปลูกผัก ↗</a><a href="https://fortpark21.github.io/petit-planet-farm-planner/kitchen-garden/" target="_blank" rel="noopener" title="เปิดในแท็บใหม่">ครัวในสวน ↗</a></div>
  <button id="lang" type="button" aria-label="Language / ภาษา">English</button>
  <label><button class="primary" id="pickfile" type="button">เลือกภาพ</button><input type="file" id="file" accept="image/*" multiple hidden></label>
 </header>

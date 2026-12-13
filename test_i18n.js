@@ -14,4 +14,9 @@ a.match(fs.readFileSync(__dirname + '/index.html', 'utf8'), /<footer>[^]*Copyrig
 // ตัวนับคนเข้า: มีแค่สคริปต์ GoatCounter ตัวเดียว path คงที่ (ให้ bossweb รวมยอดได้)
 { const h = fs.readFileSync(__dirname + '/index.html', 'utf8'), g = h.match(/<script data-goatcounter=[^>]*>/g) || [];
   a.strictEqual(g.length, 1); a.match(g[0], /fortpark21\.goatcounter\.com\/count/); a.match(g[0], /"path":"\/petit-planet-inventory\/"/); }
+// ลิงก์ไปเครื่องมือพี่น้อง: เปิดแท็บใหม่เสมอ
+{ const h = fs.readFileSync(__dirname + '/index.html', 'utf8');
+  for (const u of ['https://fortpark21.github.io/petit-planet-farm-planner/', 'https://fortpark21.github.io/petit-planet-farm-planner/kitchen-garden/'])
+    a.match(h, new RegExp('<a href="' + u.replace(/[.\/]/g, '\\$&') + '" target="_blank" rel="noopener"'));
+  a.strictEqual(T('ผังปลูกผัก ↗'), 'Farm planner ↗'); a.strictEqual(T('ครัวในสวน ↗'), 'Kitchen garden ↗'); }
 console.log('i18n OK');
